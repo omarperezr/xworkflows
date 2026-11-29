@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const LINES = [
   "- `blocking`: a real error on a path that really happens, that breaks the app or touches money, permissions or data.",
-  "- `pending`: a real error on a reachable path, worth fixing but not in this batch; it becomes a card.",
+  "- `pending`: a real error on a reachable path, or a code-health / maintainability defect (duplicated state that can drift, copied logic, dead fields left behind), worth fixing but not in this batch; it becomes a card, never `drop`.",
   "- `drop`: impossible, practically impossible, or inconsequential (a very unlikely scenario whose consequence is minimal, seen at once, or easily avoided); it is not written, it stays only in the report.",
 ];
 const FILES = [

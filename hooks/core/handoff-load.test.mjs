@@ -61,3 +61,75 @@ test("other events and broken input let the call through", () => {
   assert.deepEqual(decide(ev("sessionStart", "startup"), boom), { decision: "allow" });
   assert.deepEqual(decide(ev("sessionStart", "startup"), { config: {}, readFile: () => file, git: () => { throw new Error("y"); } }), { decision: "allow" });
 });
+
+const mergeCtx = (text, { sha = SHA, head = sha, parent2 = "p".repeat(40), branch = "main", merged = "" } = {}) => {
+  const st = new Map(merged ? [["handoffMerge", merged]] : []);
+  return {
+    st,
+    config: { mainBranch: branch, tokens: { handoffBytes: 1500 } },
+    readFile: (p) => (p.endsWith(".xworkflows/handoff.md") ? text : null),
+    state: (k) => st.get(k) ?? null,
+    save: (k, v) => st.set(k, String(v)),
+    git: (...a) => {
+      const s = a.join(" ");
+      if (s === `rev-parse ${branch}`) return sha;
+      if (s === "rev-parse HEAD") return head;
+      if (s === "rev-parse -q --verify HEAD^2") return parent2;
+      return null;
+    },
+  };
+};
+
+test("PostToolUse after git merge --no-ff into main records merge and reminds to run handoff", () => {
+  const c = mergeCtx("main: " + "0".repeat(40) + "\n");
+  const d = decide({ event: "postTool", root: "/r", input: { command: "git merge --no-ff tanda-1" } }, c);
+  assert.equal(d.decision, "allow");
+  assert.match(d.context, /handoff/);
+  assert.match(d.context, /Next: \/clear/);
+  assert.equal(c.st.get("handoffMerge"), SHA);
+  // Antigravity CommandLine shape also matches
+  const c2 = mergeCtx(null);
+  const d2 = decide({ event: "postTool", root: "/r", input: { CommandLine: "cd /r && git -C /r merge --no-ff feat-2" } }, c2);
+  assert.match(d2.context, /handoff/);
+  assert.equal(c2.st.get("handoffMerge"), SHA);
+});
+
+test("PostToolUse ignores non-merge, failed merge, subagents, non-main HEAD, and already-fresh handoff", () => {
+  for (const cmd of ["git commit -m 'merge --no-ff'", "git merge feat-1", "git status"]) {
+    const c = mergeCtx(null);
+    assert.deepEqual(decide({ event: "postTool", root: "/r", input: { command: cmd } }, c), { decision: "allow" }, cmd);
+    assert.equal(c.st.get("handoffMerge"), undefined);
+  }
+  const cErr = mergeCtx(null);
+  assert.deepEqual(decide({ event: "postTool", root: "/r", error: "exit status 1", input: { CommandLine: "git merge --no-ff x" } }, cErr), { decision: "allow" });
+  const cSub = mergeCtx(null);
+  assert.deepEqual(decide({ event: "postTool", root: "/r", isSubagent: true, input: { command: "git merge --no-ff x" } }, cSub), { decision: "allow" });
+  const cOff = mergeCtx(null, { head: "b".repeat(40) });
+  assert.deepEqual(decide({ event: "postTool", root: "/r", input: { command: "git merge --no-ff x" } }, cOff), { decision: "allow" });
+  const cNoP2 = mergeCtx(null, { parent2: null });
+  assert.deepEqual(decide({ event: "postTool", root: "/r", input: { command: "git merge --no-ff x" } }, cNoP2), { decision: "allow" });
+  const cFresh = mergeCtx(file, { merged: SHA });
+  assert.deepEqual(decide({ event: "postTool", root: "/r", input: { command: "git merge --no-ff x" } }, cFresh), { decision: "allow" });
+  assert.equal(cFresh.st.get("handoffMerge"), "");
+});
+
+test("Stop blocks once when a merge happened without updating handoff.md, and clears once updated", () => {
+  const stale = mergeCtx("main: " + "0".repeat(40) + "\n", { merged: SHA });
+  const b = decide({ event: "stop", root: "/r", terminationReason: "NO_TOOL_CALL" }, stale);
+  assert.equal(b.decision, "block");
+  assert.match(b.reason, /handoff/);
+  assert.match(b.reason, /Next: \/clear/);
+  // Loop & abort guards let stop through
+  for (const over of [
+    { continuationActive: true },
+    { stopHookActive: true },
+    { terminationReason: "USER_CANCELED" },
+    { isSubagent: true },
+  ]) assert.deepEqual(decide({ event: "stop", root: "/r", ...over }, stale), { decision: "allow" });
+  // No merge recorded -> allow
+  assert.deepEqual(decide({ event: "stop", root: "/r" }, mergeCtx(null)), { decision: "allow" });
+  // Updated handoff -> allow and clear state
+  const fresh = mergeCtx(file, { merged: SHA });
+  assert.deepEqual(decide({ event: "stop", root: "/r" }, fresh), { decision: "allow" });
+  assert.equal(fresh.st.get("handoffMerge"), "");
+});

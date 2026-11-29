@@ -65,16 +65,16 @@
         "hooks/mark.mjs": "f2ecad21dedeb1515287063237e6852b9374781f71ce876f13b57324bfcb88a5",
         "hooks/run-agent.mjs": "8aa5c9684cf11bdd87f117b565fc36a4d96f3a53a4cd234bafc8480c6d8dba54",
         "hooks/core/marks.mjs": "9f52d052c8fb1275e92335d1dd5664be0f1bff7d43a4a9432268bac01d61a2b7",
-        "hooks/adapters/claude.mjs": "43836faaab18cffa02853bf98b64f3a3a14150fbeef84e7b52009e526fab69ad",
+        "hooks/adapters/claude.mjs": "7a0a2dfe023764f968f389e5ad14f2f5df59d1f45607cfbef4d0a41323b16457",
         "hooks/adapters/codex.mjs": "0589bf97b5cec7e06fee8a70bd92d8a0f51e8bb082cc241f743a80308e44d059",
         "hooks/adapters/cursor.mjs": "394c1a81f4040089b67f0fbf1131012bbb5883bdf705ce3af12dff66d9b3cbd5",
         "hooks/adapters/gemini.mjs": "eff8f29bce46d7c4a7c62845f3762a16c6fd38e831e6c4a5d6b54361ec599175",
         "hooks/core/config.mjs": "de775ab02b085200731602b4a08c283cf75c32cc0d1eced93b055ac0fc9b8a5e",
         "hooks/core/ctx.mjs": "d5868fef1fc74b450a80ae68dce853d331727b2f78e7450422dfbb278fb8df6a",
         "hooks/core/shell-words.mjs": "d2b55f18ca767512692d8a4aed20eaa6e91dd9e3144e180f9ea051a3861679f1",
-        "hooks/adapters/antigravity.mjs": "690c4ae638f2c790ff27f8f2d5eb2d7545d8251900b89abd7e993a2133360d92"
+        "hooks/adapters/antigravity.mjs": "89ac86fab10477cb98923c9b340baf56a6cba0dd6ce30fb351b5c5657dc55f88"
       },
-      "sha256": "28f2470d860bb835747ac157455f58f75e62be6573da6a0617792ede5d1f1bb0"
+      "sha256": "49af5e928f668c499da735a69f5e71a20dd4778be84eb0fee8858e020159ac76"
     },
     {
       "id": "design-first",
@@ -364,9 +364,9 @@
         "antigravity"
       ],
       "files": {
-        "agents/zone-review.md": "a4bc05cc4b5713f1ffad6667f1a5051c68c4aac2703c3ff824f78a9c1cbba385"
+        "agents/zone-review.md": "67635d0e291657cba7513d938a310756baf54c8563c85258167401b909f0c7f9"
       },
-      "sha256": "a20ba232fed9b499acef951fadf6156a658dd2890005898c1f9ed374c9c619a3"
+      "sha256": "b237049fc6d825357dfcb3e76ed95b5cd997dceb61248ebca850eb9f7ff8dc61"
     },
     {
       "id": "verify-finding",
@@ -412,7 +412,7 @@
         ]
       },
       "files": {
-        "skills/adapt/SKILL.md": "efc0a0cc628c36afce55da334a49af22e8d5659fd0ce091452b17b7286ec8a78",
+        "skills/adapt/SKILL.md": "2f7358f932bd87686ae07d84c8a2fa0b376380db435976b327633d8a16734e43",
         "skills/adapt/scan.mjs": "c7d9a47a268cdf6135057da9eb267826b3d5df6df574b7fc206daccacfe401e9",
         "skills/adapt/rules.mjs": "736bb9ee53874d8c9447ab4107780d9b8f5733cee26597dae96862d43d37bde2",
         "skills/adapt/research.workflow.js": "c7d72c728a5eef056d9a23f56d3334b6f2400fa9730cb96dfcad23dadd579daa",
@@ -420,7 +420,7 @@
         "skills/adapt/screens.mjs": "46218539062b06597556be39eebd0f0a6b47dfa6e31154232c55a7967c537a4c",
         "skills/adapt/research.workflow.py": "7acac8748441a1c71abd58f39782632489ef11ffec17b8a0a3379bd3a851c52b"
       },
-      "sha256": "e608c9d984cf97af8684a9e0defa6beed9ecf756f77645ee149c6f59874e774b"
+      "sha256": "683bc5f01a7ce91c13655bf84aa5b45214d6f7cd9ae920829e01bb384db37b5d"
     },
     {
       "id": "full-review",
@@ -437,10 +437,10 @@
         "antigravity"
       ],
       "files": {
-        "skills/full-review/SKILL.md": "d14bab9cb14aed685541c2e38f79d342702fa0f7007c7b84550edbe9541b7f19",
+        "skills/full-review/SKILL.md": "64f52807b98e88cada58851bca47c2bf75179e2af34c73af1217ca7eeae2cac5",
         "skills/full-review/full-review.workflow.py": "b476bb15d4fb31fe555c3a67c902d4bc7715022ce748879689d93d805f76144d"
       },
-      "sha256": "4b8ef229084c2dc65ac080fcb7abe317cfb3e420861609d370aeb6545101df25"
+      "sha256": "c97f98fa46d991447bd901c382841b945fe50570c0736d62206e1004d607e447"
     },
     {
       "id": "next-step",
@@ -615,17 +615,31 @@
         },
         {
           "event": "PreCompact"
+        },
+        {
+          "event": "PostToolUse",
+          "matcher": "Bash"
+        },
+        {
+          "event": "Stop"
         }
       ],
       "antigravity": [
         {
           "event": "SessionStart"
+        },
+        {
+          "event": "PostToolUse",
+          "matcher": "run_command"
+        },
+        {
+          "event": "Stop"
         }
       ],
       "files": {
-        "hooks/core/handoff-load.mjs": "a20d4014de7150f3a3ba95d66d1101399d1a60c6f1bb852bc8f1c114c28ed14c"
+        "hooks/core/handoff-load.mjs": "824a626d24d1505ec738d799fb38173571c5c8459b0524fdb95433debcb3eafb"
       },
-      "sha256": "3c9f12105cdfc5055f4dd9b895aad4d94eff5ffd219b165680263cb1818c7a4b"
+      "sha256": "c77b718c9ff69eb556431c0f6f65d784dc2b961d5028400fe4b8b32471318aea"
     },
     {
       "id": "implement",
@@ -655,9 +669,9 @@
         "antigravity"
       ],
       "files": {
-        "agents/review-small.md": "eef0a5107516b5dfc96f283b0f3673ee3b28acec5cfbd02507879a737ed9f25c"
+        "agents/review-small.md": "f76a1dd61ecc2c485eb8a7d1159921533de4952a2d270b5b220c62ba2cbc49ec"
       },
-      "sha256": "30a903b5d97e5940dfb8b9f144aab53468ea0052acb83652453b6c73f420bae8"
+      "sha256": "f26cf1d107459f274840df50db869d87558704670ca394114d38fd6da9b4ade9"
     },
     {
       "id": "implement-sql",
@@ -719,9 +733,9 @@
         "antigravity"
       ],
       "files": {
-        "agents/review.md": "7c1257da88f29438a4932f872286054cda7c36692002b0f06229b6a938ad1cfd"
+        "agents/review.md": "8533f508a530c76efdd80cebf49603031497823c02907ac5030e038c6609ecb4"
       },
-      "sha256": "d8a717743bfd5da7d567cf49d041f90d4f12d392d61dbb50af9097f6bbe452fc"
+      "sha256": "4facf7ac3b02c1ea9e4f51cb4d3465a0fcc20697c6be3f1d928f3f00bea7aebd"
     },
     {
       "id": "dream-analyzer",
@@ -815,9 +829,9 @@
         "antigravity"
       ],
       "files": {
-        "skills/orchestrate/SKILL.md": "ae41ac457227d5a4b0ee41083b56fc3710dbc177febb3ca790f108a61f3d1ce2"
+        "skills/orchestrate/SKILL.md": "f7cc52e9125f75189990a399f6b4cd5ebbcbbfe45b03a274a5978b3686e8386c"
       },
-      "sha256": "7e7e96263a9c51050a1af1156a48a5de3a0517c48a502af64e7a2a755802266c"
+      "sha256": "ff73c5dbdafa740880bf78a6cf350f20519ae0a25ffa9b828411fc09fdc50344"
     },
     {
       "id": "handoff",
@@ -850,13 +864,13 @@
         "antigravity"
       ],
       "files": {
-        "skills/pending/SKILL.md": "48b015bce75259bfa78cd081dba32816ca2dcc67afd2855549b0607d8f73c59d",
+        "skills/pending/SKILL.md": "cf2419a92ef326d6cc866f0953d88c3a972be98b231d86afd408424cc22b1a6d",
         "templates/PENDING.md": "024be763b231bbc39ea583635fe25413985745180345c5e731119a5f4259551f",
         "skills/pending/triage.mjs": "e1fa871419ef8e36d025a9ca3ed2a146b9e5feb8f916e79431ccaf8fb5d0ddb4",
         "skills/pending/triage.workflow.js": "efc9ff0b88380989ce2a0db3aa5ce21584f7b0068e5e189c41682c8b0767a23d",
         "skills/pending/triage.workflow.py": "9b399dda7d4787ba9ea0e9dabe57305794041cee2e6d3695adf9aa1d9196b080"
       },
-      "sha256": "02ad8ef59b8e574654e1ab63d247dbd2fdb16d48ceae328bf216f72b6b6c0d61"
+      "sha256": "31b1a04564c38941e5622d4f11b4b5f23f748d26ea954aba4e5e0fc1e18eb965"
     },
     {
       "id": "tdd",

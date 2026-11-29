@@ -76,6 +76,11 @@ test("antigravity: answer formats PreToolUse, SessionStart/PreInvocation injectS
   assert.equal(answer({ decision: "deny", reason: "no" }, { event: "sessionStart" }).stdout, "{}");
   assert.equal(answer({ decision: "allow" }, { event: "postTool" }).stdout, "{}");
   assert.equal(answer({ decision: "allow" }, { event: "stop" }).stdout, "{}");
+  assert.deepEqual(JSON.parse(answer({ decision: "block", reason: "run handoff" }, { event: "stop" }).stdout), { decision: "continue", reason: "run handoff" });
+  const stopEv = normalize(base({ hookEventName: "Stop", continuationActive: true, terminationReason: "NO_TOOL_CALL" }), { XWORKFLOWS_STATE_DIR: mkdtempSync(join(tmpdir(), "xwf-ag-")) });
+  assert.deepEqual([stopEv.event, stopEv.continuationActive, stopEv.terminationReason], ["stop", true, "NO_TOOL_CALL"]);
+  const postErr = normalize(base({ hookEventName: "PostToolUse", error: "exit status 1", toolCall: { name: "run_command", args: { CommandLine: "git merge --no-ff x" } } }), { XWORKFLOWS_STATE_DIR: mkdtempSync(join(tmpdir(), "xwf-ag-")) });
+  assert.equal(postErr.error, "exit status 1");
 });
 
 test("antigravity: PostToolUse(invoke_subagent) links child events and enforces handback + curated boundary", () => {

@@ -228,7 +228,7 @@ export function normalize(raw, env = {}, hook = null) {
   }
 
   if (hookEvent === "Stop") {
-    return { ...ev, event: "stop", fullyIdle: Boolean(raw.fullyIdle), terminationReason: raw.terminationReason };
+    return { ...ev, event: "stop", fullyIdle: Boolean(raw.fullyIdle), terminationReason: raw.terminationReason, continuationActive: Boolean(raw.continuationActive) };
   }
 
   if (hookEvent === "PreInvocation") {
@@ -263,7 +263,7 @@ export function normalize(raw, env = {}, hook = null) {
       const answers = Object.keys(parsed).length ? parsed : (raw.tool_response?.answers ?? a.answers ?? {});
       return { ...ev, event: "postTool", kind: "ask", input: { questions, answers }, response: { answers } };
     }
-    return { ...ev, event: "postTool", input: a, response: raw.tool_response };
+    return { ...ev, event: "postTool", input: a, response: raw.tool_response, ...(raw.error ? { error: raw.error } : {}) };
   }
 
   if (hookEvent && hookEvent !== "PreToolUse") return { ...ev, event: "other" };
@@ -306,6 +306,9 @@ export function answer(d, ev) {
     // Antigravity drops a SessionStart injection carrying metadata.user_markdown (measured 2026-11-26); keep any distinct notice in the text.
     const text = typeof d.notice === "string" && d.notice && d.notice !== d.context ? `${d.notice}\n\n${d.context}` : d.context;
     return { stdout: JSON.stringify({ injectSteps: [{ systemMessage: { systemMessage: text } }] }), exitCode: 0 };
+  }
+  if (ev.event === "stop" && d.decision === "block") {
+    return { stdout: JSON.stringify({ decision: "continue", ...(d.reason ? { reason: d.reason } : {}) }), exitCode: 0 };
   }
   return { stdout: "{}", exitCode: 0 };
 }

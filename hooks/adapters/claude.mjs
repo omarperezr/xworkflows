@@ -6,6 +6,7 @@ export function normalize(raw, env) {
   if (raw.hook_event_name === "SessionStart") return { ...ev, event: "sessionStart", source: raw.source, transcript: raw.transcript_path };
   if (raw.hook_event_name === "PreCompact") return { ...ev, event: "preCompact" };
   if (raw.hook_event_name === "SessionEnd") return { ...ev, event: "sessionEnd" };
+  if (raw.hook_event_name === "Stop") return { ...ev, event: "stop", stopHookActive: Boolean(raw.stop_hook_active) };
   if (raw.hook_event_name === "PostToolUse") return { ...ev, event: "postTool", input: i, response: raw.tool_response };
   if (tool === "Workflow") return { ...ev, kind: "workflow", inline: Boolean(i.script), scriptPath: i.scriptPath, args: i.args };
   if (tool === "Write") return { ...ev, kind: "write", writes: [{ path: i.file_path, content: i.content }] };
@@ -23,6 +24,7 @@ export function normalize(raw, env) {
 export function answer(d, ev) {
   let stdout = "";
   if ((d.decision === "deny" || d.decision === "ask") && (!ev || ev.event === "preTool")) stdout = JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: d.decision, permissionDecisionReason: d.reason } });
+  else if (d.decision === "block" && ev?.event === "stop") stdout = JSON.stringify({ decision: "block", ...(d.reason ? { reason: d.reason } : {}) });
   else if (d.decision !== "deny" && d.decision !== "ask" && typeof d.context === "string" && d.context && ev?.event === "preCompact") stdout = d.context; // the plain stdout of PreCompact becomes the summary instructions
   else if (d.decision !== "deny" && d.decision !== "ask" && typeof d.context === "string" && d.context) stdout = JSON.stringify({ ...(typeof d.notice === "string" && d.notice ? { systemMessage: d.notice } : {}), hookSpecificOutput: { hookEventName: ev?.hookEvent, additionalContext: d.context } });
   return { stdout, exitCode: 0 };

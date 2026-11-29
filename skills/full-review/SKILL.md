@@ -109,7 +109,7 @@ Ask one question per restructuring, up to 4 per call, each decided on its own: `
 
 Until the `pending` skill exists, write the cards yourself. Each error carries its row, set by the bar:
 - `blocking`: a real error on a path that really happens, that breaks the app or touches money, permissions or data.
-- `pending`: a real error on a reachable path, worth fixing but not in this batch; it becomes a card.
+- `pending`: a real error on a reachable path, or a code-health / maintainability defect (duplicated state that can drift, copied logic, dead fields left behind), worth fixing but not in this batch; it becomes a card, never `drop`.
 - `drop`: impossible, practically impossible, or inconsequential (a very unlikely scenario whose consequence is minimal, seen at once, or easily avoided); it is not written, it stays only in the report.
 
 One card per error not set `drop` and one per restructuring answered `Pending list`, appended to `paths.pending` (default `docs/PENDING.md`):

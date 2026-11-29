@@ -139,6 +139,8 @@ test("claude: new events normalize", async () => {
   assert.deepEqual([s.event, s.source, s.transcript], ["sessionStart", "compact", "/t.jsonl"]);
   assert.equal(normalize({ ...base, hook_event_name: "PreCompact" }, {}).event, "preCompact");
   assert.equal(normalize({ ...base, hook_event_name: "SessionEnd" }, {}).event, "sessionEnd");
+  const st = normalize({ ...base, hook_event_name: "Stop", stop_hook_active: true }, {});
+  assert.deepEqual([st.event, st.stopHookActive], ["stop", true]);
 });
 
 test("claude: new preTool kinds normalize", async () => {
@@ -196,6 +198,7 @@ test("claude: ask answers permissionDecision ask with the reason, on preTool onl
   const o = JSON.parse(answer({ decision: "ask", reason: "sure?" }, { event: "preTool", hookEvent: "PreToolUse" }).stdout).hookSpecificOutput;
   assert.deepEqual([o.hookEventName, o.permissionDecision, o.permissionDecisionReason], ["PreToolUse", "ask", "sure?"]);
   assert.equal(answer({ decision: "ask", reason: "sure?" }, { event: "sessionStart", hookEvent: "SessionStart" }).stdout, "");
+  assert.deepEqual(JSON.parse(answer({ decision: "block", reason: "run handoff" }, { event: "stop", hookEvent: "Stop" }).stdout), { decision: "block", reason: "run handoff" });
 });
 
 test("hook log: a deny leaves a deny line, a free skip a free line", () => {
