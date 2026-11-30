@@ -61,3 +61,72 @@ test("run-agent: main runs agy with the agent instructions and exits 1 on a repo
   assert.equal(main(["implement", "p.md"], io("")), 2);
   assert.equal(main(["review"], io("")), 2);
 });
+
+test("run-agent: antigravity.roles dispatches implementers with concrete models, fallback on agy failure, and implementer handback", () => {
+  const cfg = {
+    ...DEFAULTS,
+    antigravity: {
+      roles: {
+        "implement-front": ["claude-opus-5-5-medium", "gemini-4-hydrogen-tiered-high"],
+        implement: "claude-sonnet-5-5-medium",
+        mechanical: ["gpt-oss-120b-medium", "gemini-4-hydrogen-tiered-high"],
+      },
+    },
+  };
+  const p = plan({ role: "implement-front", prompt: "build button", agentText: "---\nname: implement-front\nmodel: flash\n---\nBuild UI.", config: cfg, tiers: TIERS, env: { PATH: "/bin" } });
+  assert.equal(p.model, "claude-opus-5-5-medium");
+  assert.deepEqual(p.models, ["claude-opus-5-5-medium", "gemini-4-hydrogen-tiered-high"]);
+  assert.equal(p.env.XWORKFLOWS_AGENT, "implement-front");
+  assert.match(plan({ role: "implement", prompt: "x", config: { ...DEFAULTS, antigravity: { roles: { implement: ["claude-sonnet-5-5-medium", "pro"] } } }, tiers: TIERS }).error, /concrete model/);
+
+  const root = mkdtempSync(join(tmpdir(), "xwf-runagent-roles-")); made.push(root);
+  mkdirSync(join(root, ".xworkflows"));
+  mkdirSync(join(root, ".agents/agents"), { recursive: true });
+  writeFileSync(join(root, ".xworkflows/tiers.json"), JSON.stringify(TIERS));
+  writeFileSync(join(root, ".xworkflows/config.json"), JSON.stringify({ antigravity: cfg.antigravity }));
+  writeFileSync(join(root, ".agents/agents/implement-front.md"), "---\nname: implement-front\nmodel: flash\n---\nBuild UI.");
+  writeFileSync(join(root, "p.md"), "implement task T1");
+
+  const tried = [];
+  const errs = [];
+  const okReport = "red: a.test.tsx::case - boom\ngreen: a.test.tsx::case\nskipped: nothing\nsha: abc1234\n";
+  // Primary fails (quota/exit 1) -> falls back to Gemini and passes implementer handback
+  const code = main(["implement-front", "p.md"], {
+    cwd: root,
+    env: { PATH: "/bin" },
+    out: () => {},
+    err: (s) => errs.push(s),
+    run: (bin, args) => {
+      tried.push(args[3]);
+      if (args[3] === "claude-opus-5-5-medium") return { status: 1, stdout: "", stderr: "quota exceeded" };
+      return { status: 0, stdout: okReport, stderr: "" };
+    },
+  });
+  assert.equal(code, 0);
+  assert.deepEqual(tried, ["claude-opus-5-5-medium", "gemini-4-hydrogen-tiered-high"]);
+  assert.match(errs.join(""), /falling back to gemini-4-hydrogen-tiered-high/);
+
+  // Primary succeeds with missing implementer handback keys -> does NOT fall back, exits 1
+  const tried2 = [];
+  const code2 = main(["implement-front", "p.md"], {
+    cwd: root,
+    env: { PATH: "/bin" },
+    out: () => {},
+    err: () => {},
+    run: (_bin, args) => { tried2.push(args[3]); return { status: 0, stdout: "done!", stderr: "" }; },
+  });
+  assert.equal(code2, 1);
+  assert.deepEqual(tried2, ["claude-opus-5-5-medium"]);
+
+  // ENOENT / SIGINT stops immediately without trying fallback
+  const tried3 = [];
+  const code3 = main(["implement-front", "p.md"], {
+    cwd: root,
+    env: { PATH: "/bin" },
+    out: () => {},
+    err: () => {},
+    run: (_bin, args) => { tried3.push(args[3]); return { status: null, signal: "SIGINT", stdout: "", stderr: "" }; },
+  });
+  assert.equal(code3, 2);
+  assert.deepEqual(tried3, ["claude-opus-5-5-medium"]);
+});

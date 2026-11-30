@@ -63,18 +63,18 @@
       "files": {
         "hooks/run.mjs": "6fe6fef217bb6341ffdc69560ccd1e90c1be62a27c4d018316b1772b814eb051",
         "hooks/mark.mjs": "f2ecad21dedeb1515287063237e6852b9374781f71ce876f13b57324bfcb88a5",
-        "hooks/run-agent.mjs": "8aa5c9684cf11bdd87f117b565fc36a4d96f3a53a4cd234bafc8480c6d8dba54",
+        "hooks/run-agent.mjs": "3e36d928cdc5dffc7a3732cf65a51ea884a0e955099ec8aed76f4a6d4b741668",
         "hooks/core/marks.mjs": "9f52d052c8fb1275e92335d1dd5664be0f1bff7d43a4a9432268bac01d61a2b7",
         "hooks/adapters/claude.mjs": "7a0a2dfe023764f968f389e5ad14f2f5df59d1f45607cfbef4d0a41323b16457",
         "hooks/adapters/codex.mjs": "0589bf97b5cec7e06fee8a70bd92d8a0f51e8bb082cc241f743a80308e44d059",
         "hooks/adapters/cursor.mjs": "394c1a81f4040089b67f0fbf1131012bbb5883bdf705ce3af12dff66d9b3cbd5",
         "hooks/adapters/gemini.mjs": "eff8f29bce46d7c4a7c62845f3762a16c6fd38e831e6c4a5d6b54361ec599175",
-        "hooks/core/config.mjs": "de775ab02b085200731602b4a08c283cf75c32cc0d1eced93b055ac0fc9b8a5e",
+        "hooks/core/config.mjs": "3752510b28fb98798e194d53351a58264248e8d68d0b54a0b30ac53659292a66",
         "hooks/core/ctx.mjs": "d5868fef1fc74b450a80ae68dce853d331727b2f78e7450422dfbb278fb8df6a",
         "hooks/core/shell-words.mjs": "d2b55f18ca767512692d8a4aed20eaa6e91dd9e3144e180f9ea051a3861679f1",
         "hooks/adapters/antigravity.mjs": "89ac86fab10477cb98923c9b340baf56a6cba0dd6ce30fb351b5c5657dc55f88"
       },
-      "sha256": "49af5e928f668c499da735a69f5e71a20dd4778be84eb0fee8858e020159ac76"
+      "sha256": "10bc4c2eb47624ec20e8ece0bdef575aa49d9168ec70d58814cbca446b6449d1"
     },
     {
       "id": "design-first",
@@ -495,9 +495,9 @@
         }
       ],
       "files": {
-        "hooks/core/orchestrator.mjs": "c06b82997167b16aa3e4759f61d51e1d0438199cbbdd54e52dce991e9373ee9d"
+        "hooks/core/orchestrator.mjs": "2892712eb1191444ec1647281f49119e0b5e88bfc23460698810d67b202bba26"
       },
-      "sha256": "fb582272a798d3fdf9dd954d276a1cf63a21f8d450437e58829b28a54e2110ad"
+      "sha256": "f65484121afe58629624edaeb4a8f9292569c84b397fdcaac541a1b9c5b82622"
     },
     {
       "id": "handback",

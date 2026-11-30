@@ -562,4 +562,17 @@ test("Antigravity reviewers are denied through invoke_subagent and gated through
   const renamed = { ...c, agentName: (id) => `xwf-${id}` };
   assert.ok(allowed(decide(ev("write", { isSubagent: true, agent: "review", writes: [{ path: "src/a.ts" }] }), renamed)));
   assert.ok(denied(decide(ev("write", { isSubagent: true, agent: "xwf-review", writes: [{ path: "src/a.ts" }] }), renamed), /never edits/));
+
+  // antigravity.roles: configured non-reviewer roles are denied through invoke_subagent, allowed through run-agent.mjs, and allowed to edit code (outside curated)
+  const cRoles = {
+    ...mk({ files: { "/r/.xworkflows/summary.md": "status: approved\n", "/r/prompt-ok.txt": "implement T1" } }),
+    exists: (p) => p.startsWith(".agents/agents/") || p === "graphify-out",
+    config: { ...c.config, antigravity: { roles: { "implement-front": ["claude-opus-5-5-medium", "gemini-4-hydrogen-tiered-high"], mechanical: "gpt-oss-120b-medium" } } },
+  };
+  assert.ok(denied(decide(agAgent("implement-front"), cRoles), /run-agent\.mjs.*antigravity\.roles/));
+  assert.ok(denied(decide(agAgent("mechanical"), cRoles), /run-agent\.mjs.*antigravity\.roles/));
+  assert.ok(allowed(decide(agAgent("implement-sql"), cRoles)));
+  assert.ok(allowed(decide(agSh("node .xworkflows/hooks/run-agent.mjs implement-front prompt-ok.txt"), cRoles)));
+  assert.ok(allowed(decide(ev("write", { isSubagent: true, agent: "implement-front", writes: [{ path: "src/a.ts" }] }), cRoles)));
+  assert.ok(denied(decide(ev("write", { isSubagent: true, agent: "implement-front", writes: [{ path: "AGENTS.md" }] }), cRoles), /curated/));
 });

@@ -754,7 +754,7 @@ function renderAntigravitySkill(skillId, f, text) {
     out = out
       .replace("One or two agents go with `Agent`, in one message when they are independent. Three or more in a stretch, parallel or serial, go in one `Workflow`", "One or two agents go with `invoke_subagent`, in one message when they are independent. Three or more in a stretch, parallel or serial, go in one `run_workflow`")
       .replace("In a `Workflow`, every `agent()` names its `agentType`", "In a `run_workflow` script, every `agent()` names its `type_name`")
-      .replace("the risk reviewer's first review of a batch runs at effort `xhigh`.", "the risk reviewer's first review of a batch runs at effort `xhigh` (in Antigravity, dispatch `roles.reviewer`, `roles.riskReviewer` and `roles.riskReviewerLite` only with `node .xworkflows/hooks/run-agent.mjs <role> <prompt file>`, after writing the prompt to that file: it runs them on the `top` and `strongest` models of `.xworkflows/tiers.json`, never `inherit`, and the hook denies them through invoke_subagent).");
+      .replace("the risk reviewer's first review of a batch runs at effort `xhigh`.", "the risk reviewer's first review of a batch runs at effort `xhigh` (in Antigravity, dispatch `roles.reviewer`, `roles.riskReviewer`, `roles.riskReviewerLite`, and any role in `antigravity.roles` of `.xworkflows/config.json` only with `node .xworkflows/hooks/run-agent.mjs <role> <prompt file>`, after writing the prompt to that file: it runs them on their fixed models with fallback when configured, never `inherit`, and the hook denies them through invoke_subagent).");
   }
   return out;
 }

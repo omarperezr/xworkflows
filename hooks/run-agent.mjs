@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Runs a reviewer role of Antigravity on its fixed model through `agy -p --model`, never inherit (owner, 2026-11-26).
+// Runs Antigravity fixed-model roles (reviewers and antigravity.roles) through `agy -p --model`, with optional fallback, never inherit (owner, 2026-11-26).
 // Usage: node .xworkflows/hooks/run-agent.mjs <role> <prompt file>
 // Standalone: Node built-ins and the core modules beside it only.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { load } from "./core/config.mjs";
+import { antigravityRoleModels, load } from "./core/config.mjs";
 import { decide as handback } from "./core/handback.mjs";
 
 const KEYWORDS = new Set(["inherit", "flash_lite", "flash", "pro"]);
@@ -30,20 +30,29 @@ export function tierOf(role, roles, agentName = (r) => r) {
 }
 
 // The agy call for one run, or { error } naming the fix.
-// `agy -p --agent <role>` rejects agents with `mainAgent: false`, so the role's instructions from `.agents/agents/<role>.md` are prepended to the prompt; the orchestrator hook enforces read-only on `XWORKFLOWS_AGENT`.
+// `agy -p --agent <role>` rejects agents with `mainAgent: false`, so the role's instructions from `.agents/agents/<role>.md` are prepended to the prompt; the orchestrator hook enforces read-only for reviewers on `XWORKFLOWS_AGENT`.
 export function plan({ role, prompt, agentText = "", config, tiers, env = process.env, agentName = (r) => r }) {
-  const tier = tierOf(role, config.roles, agentName);
-  if (!tier) return { error: `run-agent runs only ${agentName(config.roles.reviewer)}, ${agentName(config.roles.riskReviewer)} and ${agentName(config.roles.riskReviewerLite)}: launch ${role} with invoke_subagent.` };
-  const model = tiers?.antigravity?.[tier];
-  if (typeof model !== "string" || !model || KEYWORDS.has(model)) return { error: `.xworkflows/tiers.json: antigravity.${tier} must name a concrete model (such as gemini-4-neon-high), not ${JSON.stringify(model ?? null)}.` };
+  const configured = antigravityRoleModels(role, config, agentName);
+  const tier = configured ? null : tierOf(role, config.roles, agentName);
+  if (!configured && !tier) return { error: `run-agent runs only ${agentName(config.roles.reviewer)}, ${agentName(config.roles.riskReviewer)}, ${agentName(config.roles.riskReviewerLite)}, and roles in antigravity.roles: launch ${role} with invoke_subagent.` };
+  const rawModels = configured ?? [tiers?.antigravity?.[tier]];
+  const src = configured ? `.xworkflows/config.json: antigravity.roles.${role}` : `.xworkflows/tiers.json: antigravity.${tier}`;
+  const models = [];
+  for (const m of rawModels) {
+    if (typeof m !== "string" || !m.trim() || KEYWORDS.has(m.trim())) return { error: `${src} must name a concrete model (such as gemini-4-neon-high), not ${JSON.stringify(m ?? null)}.` };
+    if (!models.includes(m.trim())) models.push(m.trim());
+  }
   if (typeof prompt !== "string" || !prompt.trim()) return { error: "the prompt file is empty." };
   const body = stripFront(agentText);
   const fullPrompt = body ? `${body}\n\n---\n\n${prompt}` : prompt;
+  const argsFor = (m) => ["-p", fullPrompt, "--model", m, "--dangerously-skip-permissions"];
   return {
     bin: env.XWORKFLOWS_AGY || "agy",
-    args: ["-p", fullPrompt, "--model", model, "--dangerously-skip-permissions"],
+    args: argsFor(models[0]),
+    argsFor,
     env: { ...env, XWORKFLOWS_AGENT: role },
-    model,
+    model: models[0],
+    models,
   };
 }
 
@@ -64,8 +73,16 @@ export function main(argv, { cwd = process.cwd(), env = process.env, run = spawn
   try { agentText = readFileSync(agentPath, "utf8"); } catch { err(`run-agent: cannot read .agents/agents/${role}.md\n`); return 2; }
   const p = plan({ role, prompt, agentText, config, tiers, env, agentName });
   if (p.error) { err(`run-agent: ${p.error}\n`); return 2; }
-  const r = run(p.bin, p.args, { cwd, env: p.env, encoding: "utf8", maxBuffer: 1 << 26 });
-  if (r.error || r.status !== 0) { err(`run-agent: ${p.bin} failed (${r.error?.message ?? `exit ${r.status}`})\n${r.stderr ?? ""}`); return 2; }
+  let r;
+  for (let i = 0; i < p.models.length; i++) {
+    const model = p.models[i];
+    r = run(p.bin, p.argsFor(model), { cwd, env: p.env, encoding: "utf8", maxBuffer: 1 << 26 });
+    if (!r.error && r.status === 0) break;
+    const why = r.error?.message ?? (r.signal ? `signal ${r.signal}` : `exit ${r.status}`);
+    const stop = r.error?.code === "ENOENT" || r.signal === "SIGINT" || r.signal === "SIGTERM" || i === p.models.length - 1;
+    if (stop) { err(`run-agent: ${p.bin} failed on ${model} (${why})\n${r.stderr ?? ""}`); return 2; }
+    err(`run-agent: ${model} failed (${why}), falling back to ${p.models[i + 1]}\n`);
+  }
   const report = String(r.stdout ?? "");
   out(report);
   const d = judge(role, report, config, agentName);

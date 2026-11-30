@@ -1,5 +1,5 @@
 import path from "node:path";
-import { get, inPaths, memoryDir, sealRe, DEFAULTS } from "./config.mjs";
+import { antigravityRoleModels, get, inPaths, memoryDir, sealRe, DEFAULTS } from "./config.mjs";
 
 const MARKS = ["orchestrate", "adapt", "full-review", "next-step", "dream"];
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -154,7 +154,7 @@ export function decide(ev, ctx) {
     }
     // In Antigravity, never bypass orchestrator/handback gates by running `agy -p` directly from the main session.
     if (ev.toolDir === ".agents" && new RegExp(`(^|[;&|(\\n][ \\t\\r]*)${env}(${word}*/)?agy(?:[ \\t]+[^;&|\\n]*)?[ \\t]+(-p|--print|--prompt)(?:$|[ \\t=])`).test(code))
-      return deny("Do not run `agy -p` directly from the main session: dispatch reviewers through `node .xworkflows/hooks/run-agent.mjs <role> <prompt file>` so orchestrator and handback gates apply.");
+      return deny("Do not run `agy -p` directly from the main session: dispatch fixed-model roles through `node .xworkflows/hooks/run-agent.mjs <role> <prompt file>` so orchestrator and handback gates apply.");
     return allow;
   }
 
@@ -176,9 +176,12 @@ export function decide(ev, ctx) {
     const is = (role) => type === (ctx.agentName?.(role) ?? role); // the installed name: when ours was renamed xwf-<role>, the bare name is the project's own agent
     if (!type || !(ctx.exists(`${toolDir}/agents/${type}.md`) || roles.builtIn.includes(type)))
       return deny(`Use an agent defined in ${toolDir}/agents/.`);
-    // in Antigravity a reviewer runs on its fixed model through agy -p, never on what invoke_subagent gives it
-    if (toolDir === ".agents" && !ev.viaRunner && (is(roles.reviewer) || is(roles.riskReviewer) || is(roles.riskReviewerLite)))
-      return deny(`In Antigravity, run ${type} with \`node .xworkflows/hooks/run-agent.mjs ${type} <prompt file>\`: it runs on its fixed model from .xworkflows/tiers.json.`);
+    // in Antigravity reviewers and roles configured in antigravity.roles run on their fixed models through agy -p, never on what invoke_subagent gives them
+    const roleModels = antigravityRoleModels(type, config, ctx.agentName);
+    if (toolDir === ".agents" && !ev.viaRunner && (is(roles.reviewer) || is(roles.riskReviewer) || is(roles.riskReviewerLite) || Boolean(roleModels))) {
+      const from = roleModels ? ".xworkflows/config.json (antigravity.roles)" : ".xworkflows/tiers.json";
+      return deny(`In Antigravity, run ${type} with \`node .xworkflows/hooks/run-agent.mjs ${type} <prompt file>\`: it runs on its fixed model from ${from}.`);
+    }
     if (is(roles.lookup) && list(paths.code)) {
       const { command, folder, minutes } = config.lookup.index;
       if (!ctx.exists(folder)) return deny(`The index is missing: build the graph first: \`${command.split(" ")[0]} update .\`.`);

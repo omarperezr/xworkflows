@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "../../test-tmp.mjs";
 import { join } from "node:path";
-import { DEFAULTS, PROJECT_KEYS, merge, load, loadLenient, get, missing, inPaths, memoryDir, memoryFolder, pluginOn, reviewerRoles, sealCore, sealRe } from "./config.mjs";
+import { DEFAULTS, PROJECT_KEYS, merge, load, loadLenient, get, missing, inPaths, memoryDir, memoryFolder, pluginOn, reviewerRoles, sealCore, sealRe, antigravityRoleModels } from "./config.mjs";
 import { outsideLine } from "./ctx.mjs";
 
 test("DEFAULTS has the product defaults and none of the project keys", () => {
@@ -219,4 +219,27 @@ test("paths.business is the only source of the business file: the curated defaul
 test("pluginOn: a plugin is on only as <plugin>@<marketplace>: true", () => {
   assert.equal(pluginOn("supabase@claude-plugins", true), true);
   for (const [k, v] of [["supabase", true], ["supabase@m", false], ["supabase@m", "true"], ["@m", true], ["a@b@c", true]]) assert.equal(pluginOn(k, v), false, `${k}: ${v}`);
+});
+
+test("antigravity.roles: defaults empty, merges project map, resolves single model or fallback chain and renamed roles", () => {
+  assert.deepEqual(DEFAULTS.antigravity, { roles: {} });
+  assert.throws(() => load("/r", () => '{"antigravity":[]}'), /antigravity must be an object/);
+  const cfg = load("/r", () => JSON.stringify({
+    antigravity: {
+      roles: {
+        "implement-front": ["claude-opus-5-5-medium", "gemini-4-hydrogen-tiered-high"],
+        implement: "claude-sonnet-5-5-medium",
+        mechanical: [],
+        explore: "",
+      },
+    },
+  }));
+  assert.deepEqual(antigravityRoleModels("implement-front", cfg), ["claude-opus-5-5-medium", "gemini-4-hydrogen-tiered-high"]);
+  assert.deepEqual(antigravityRoleModels("implement", cfg), ["claude-sonnet-5-5-medium"]);
+  assert.equal(antigravityRoleModels("mechanical", cfg), null);
+  assert.equal(antigravityRoleModels("explore", cfg), null);
+  assert.equal(antigravityRoleModels("implement-sql", cfg), null);
+  const renamed = (id) => `xwf-${id}`;
+  assert.deepEqual(antigravityRoleModels("xwf-implement", cfg, renamed), ["claude-sonnet-5-5-medium"]);
+  assert.equal(antigravityRoleModels("implement", cfg, renamed), null);
 });

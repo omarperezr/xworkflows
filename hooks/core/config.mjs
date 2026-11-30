@@ -49,6 +49,7 @@ export const DEFAULTS = {
   },
   memory: { dir: "docs/memory", outside: [], before: [], autoDirectory: true },
   dream: { maxExtractBytes: 4000000, suggest: true, suggestAfterDays: 7, suggestAfterSessions: 10 },
+  antigravity: { roles: {} },
   packs: {},
 };
 
@@ -129,6 +130,19 @@ export function loadLenient(root, read = readOrNull) {
 
 // the one rule for a plugin being on: its key is <plugin>@<marketplace> and its value is true; a bare name counts nothing
 export const pluginOn = (key, value) => value === true && /^[^@]+@[^@]+$/.test(key);
+
+// configured concrete model chain for an Antigravity role (string or non-empty array), or null when unset
+export function antigravityRoleModels(role, config, agentName = (r) => r) {
+  const map = config?.antigravity?.roles;
+  if (!role || !isObj(map)) return null;
+  for (const [id, v] of Object.entries(map)) {
+    if (role !== agentName(id)) continue;
+    if (typeof v === "string") return v.trim() ? [v.trim()] : null;
+    if (Array.isArray(v)) return v.length ? v : null;
+    return null;
+  }
+  return null;
+}
 
 export const get = (config, key) => key.split(".").reduce((o, k) => (isObj(o) ? o[k] : undefined), config);
 
