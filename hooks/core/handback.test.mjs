@@ -137,3 +137,18 @@ test("the small reviewer is asked for the reviewer's keys", () => {
 test("the new implementers are asked for the implementer's keys", () => {
   for (const a of ["implement-sql", "implement-front"]) assert.ok(denied(run("done", a, { ...fake(), config: { ...config, roles: DEFAULTS.roles } })), a);
 });
+test("red: denies syntax, missing-export, missing-module and missing-SQL-function false reds", () => {
+  const cases = [
+    "red: a.test.ts::x - SyntaxError: The requested module './x.ts' does not provide an export named 'foo'",
+    "red: a.test.ts::x - Error: Cannot find module './missing.ts'",
+    "red: a.test.ts::x - ERR_MODULE_NOT_FOUND",
+    "red: db/t.sql::c - function public.foo(uuid, uuid) does not exist",
+  ];
+  for (const red of cases) {
+    const r = run(`${red}\ngreen: a.test.ts::x\nskipped: nothing\nsha: abc1234`);
+    assert.ok(denied(r), red);
+    assert.match(r.reason, /not red/i, red);
+  }
+  assert.equal(run("red: a.test.ts::x - AssertionError: 500 !== 300\ngreen: a.test.ts::x\nskipped: nothing\nsha: abc1234").decision, "allow");
+  assert.equal(run("red: a.test.ts::x - TypeError: rows.map is not a function\ngreen: a.test.ts::x\nskipped: nothing\nsha: abc1234").decision, "allow");
+});

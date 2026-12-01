@@ -523,9 +523,9 @@
         }
       ],
       "files": {
-        "hooks/core/handback.mjs": "4035760e4c1f020f47e72354d9a2a3be57c73d5c480bf94090eb6f090eff4f25"
+        "hooks/core/handback.mjs": "a7b4d7ec384c842883f468d69c9791ea7c26176c7be5243b922047a5c7464416"
       },
-      "sha256": "37ba54f706c62ec85e1ce19e7a92ef01afd62bd471b51d3408b2a2c3320c73eb"
+      "sha256": "d7eee72c4e65a5de42784cde022ac38eb2be43ca289772ab4f2b950f9382f2cc"
     },
     {
       "id": "memory",
@@ -653,9 +653,9 @@
         "antigravity"
       ],
       "files": {
-        "agents/implement.md": "fe896b86c25a9526828089972a078505d3ec8b637b24e9dfb8178a9b00807255"
+        "agents/implement.md": "030da1a70e7f6e4ad4115ad56a7ea82dfa7c01bb87623d6dbb7f2900f7bc582c"
       },
-      "sha256": "2531ec77a18fe652e915cf8968ec7d1ef358efda48c3cf3666a67ba2ebf6b32c"
+      "sha256": "8f184c64c6d5b1df6f3924c7829720f740ccaafbe4efd0d8c6e4148395f9a76c"
     },
     {
       "id": "review-small",
@@ -669,9 +669,9 @@
         "antigravity"
       ],
       "files": {
-        "agents/review-small.md": "f76a1dd61ecc2c485eb8a7d1159921533de4952a2d270b5b220c62ba2cbc49ec"
+        "agents/review-small.md": "c9f6532bf0f1829adc2046b71caabacd485920454d07c867aa9904ec1ba8df81"
       },
-      "sha256": "f26cf1d107459f274840df50db869d87558704670ca394114d38fd6da9b4ade9"
+      "sha256": "227cf9050cc2d66ab4e78e18e2425759ed2567aad81259ae3d3d2bfce334165a"
     },
     {
       "id": "implement-sql",
@@ -685,9 +685,9 @@
         "antigravity"
       ],
       "files": {
-        "agents/implement-sql.md": "c5d2390d3ae1eb34865bb4258584fe4f237ab58426b4871c1cdca7ae9891cd34"
+        "agents/implement-sql.md": "95ffd8f24598501900ca62e2ee594348a0554b5b6c841155ebab282cc178e423"
       },
-      "sha256": "cd9a4e40904c6f4d633bc279d84b9a0377d400005cff63e582337d46b2706573"
+      "sha256": "4269a0588ff139ec753f60c7bcf750faffa0ae18fa7c31339754b2b5d1a7be49"
     },
     {
       "id": "implement-front",
@@ -701,9 +701,9 @@
         "antigravity"
       ],
       "files": {
-        "agents/implement-front.md": "5129eaa7e55be7019f076943c9d9d621c2f8bae45512047901b22e01e49ed7db"
+        "agents/implement-front.md": "841b26b1621a46d95be0aa1a0caa85428902fde6228b06e97d9684cb961b9c7f"
       },
-      "sha256": "ff1246eae553e400742e4614112afd591ff4f7e4ef6732d7db231a7e2ba54b94"
+      "sha256": "d5e12999112e0eaa4be0fd2eb79d75c7454bb0af50ef670896f7fd9cba93d6f0"
     },
     {
       "id": "mechanical",
@@ -733,9 +733,9 @@
         "antigravity"
       ],
       "files": {
-        "agents/review.md": "8533f508a530c76efdd80cebf49603031497823c02907ac5030e038c6609ecb4"
+        "agents/review.md": "ae97513bdead330713e007c33cc360db4123c52c41bfe9677a2628da03ee25e4"
       },
-      "sha256": "4facf7ac3b02c1ea9e4f51cb4d3465a0fcc20697c6be3f1d928f3f00bea7aebd"
+      "sha256": "cdba1094e2c681c5d60c039f363f448dcf03ecfe5536ac95a3dfa1917fc781fc"
     },
     {
       "id": "dream-analyzer",
@@ -813,9 +813,9 @@
         "antigravity"
       ],
       "files": {
-        "skills/plan/SKILL.md": "0685602aaf43fc28c3ab8c94d2a210501ce2c7fe206b8a9aff7dff47e0907677"
+        "skills/plan/SKILL.md": "860bd21fa6745cc401e766e565f88af9d1e0f8a55254e0477549f752f38ad2ac"
       },
-      "sha256": "c4f09e68d9c88f259929bb8313b5b531046f9ce74abaf5a3526a2766bb3db420"
+      "sha256": "5ae5e6f96d16b7196b9cee6dfe55b3c38894d7e0b88e563586a53e8d4ca93dda"
     },
     {
       "id": "orchestrate",

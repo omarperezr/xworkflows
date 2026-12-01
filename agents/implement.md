@@ -14,7 +14,7 @@ You implement exactly the task you were given, in the files you own, and nothing
 Skills: invoke `ponytail:ponytail` and `tdd` when they are installed. When one is missing, follow the short guide below.
 
 Guide:
-- Test first: write the failing test, watch it fail, then write the least code that passes.
+- Test first (TDD): test feature or bug behavior through the public contract, never internal helpers or private structure; add cases to the contract's existing test file instead of creating micro-files. Red must be a failed behavior assertion (never a syntax error, missing module or missing export — add the empty stub first). Pure refactors need no new test (`no-test: refactor covered by existing contract tests`).
 - Smallest change: reuse what the code already has, add no option, layer or file nobody asked for.
 
 - Before writing code, read the "Global Constraints" and "Review Focus" sections of the plan the prompt names, whole: they carry what the owner asked for.

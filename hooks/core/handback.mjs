@@ -10,6 +10,8 @@ const SHAPE = {
   "discarded:": "`discarded: <why the finding does not hold>`",
 };
 
+const FALSE_RED = /\b(?:SyntaxError|Cannot find module|ERR_MODULE_NOT_FOUND|does not provide an export)\b|\bfunction\s+[\w."]+\([^)]*\)\s+does not exist\b/i;
+
 export function decide(ev, ctx) {
   if (ev.kind !== "handback") return { decision: "allow" };
   const { owner, roles } = ctx.config;
@@ -33,7 +35,12 @@ export function decide(ev, ctx) {
     const noTest = has("no-test:");
     missing = ["red:", "green:", "skipped:", "sha:"].filter((k) => !has(k) && !(noTest && (k === "red:" || k === "green:")));
   }
-  if (!missing.length) return pass(ctx);
+  if (!missing.length) {
+    if ((implementer || verifier) && msg.split(/\r?\n/).some((l) => /^[\s*>`-]*red:/i.test(l) && FALSE_RED.test(l))) {
+      return { decision: "deny", reason: "A syntax error, missing module, missing export or missing SQL function is not red (TDD skill): add the empty stub first, run the test until the behavior assertion fails, and report that assertion failure in `red:`." };
+    }
+    return pass(ctx);
+  }
 
   const shapes = verifier ? "`red: <test file>::<case> - <the line that fails>` (the finding reproduces) or `discarded: <why the finding does not hold>`" : missing.map((k) => SHAPE[k]).join("; ");
   const reason = `Missing from the final report: ${missing.join(verifier ? " or " : ", ")}. Each key at the start of a line, plain text, no bold or numbering. Each line: ${shapes}. ${implementer ? "A change with no logic may use `no-test: <reason>` in place of red and green. " : ""}If you cannot do the task, hand back \`blocked: <question for ${owner}>\`${implementer ? " (or `needs judgment` / `cannot test`)" : ""}.`;
