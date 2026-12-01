@@ -60,3 +60,5 @@ Spec: docs/superpowers/specs/2026-11-25-antigravity.md
 
 risk-review ok at a8b580e
 review ok at 24000d6
+risk-review ok at 7efc63d
+review ok at 8453619
