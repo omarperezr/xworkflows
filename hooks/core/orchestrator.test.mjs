@@ -144,7 +144,7 @@ test("the two dream agents write only in the memory folder of a worktree that op
       for (const p of no) assert.ok(denied(decide(dreamWrite(type, p), c), /is outside the memory folder of the run's branch/), `${type} ${p.slice(0, 80)}`);
     }
     const c = fsCtx({ files, links, config });
-    for (const type of ["explore", "dream-other", undefined]) for (const p of [...yes, ...no]) assert.ok(allowed(decide(dreamWrite(type, p), c)), `${type} ${p.slice(0, 80)}`);
+    for (const type of ["implement", "dream-other", undefined]) for (const p of [...yes, ...no]) assert.ok(allowed(decide(dreamWrite(type, p), c)), `${type} ${p.slice(0, 80)}`);
     assert.ok(allowed(decide(ev("write", { writes: [{ path: "/o/x.md", content: "x" }] }), c)));
   }
   for (const e of [{}, { writes: [{}] }, { writes: [{ path: 3 }] }])
@@ -167,8 +167,8 @@ test("with no marked worktree the deny says no run is open and the main session 
 test("for any other agent and for the main session the dream rule reads nothing", () => {
   const boom = () => { throw new Error("read"); };
   const c = { ...fsCtx(), readFile: boom, listDir: boom, realPath: boom, agentName: boom };
-  for (const type of ["explore", "dream-other", "analyzer", undefined]) assert.ok(allowed(decide(dreamWrite(type, "/t/run-a/docs/memory/n.md"), c)), String(type));
-  assert.ok(denied(decide(dreamWrite("explore", "/r/CLAUDE.md"), c), /curated/));
+  for (const type of ["implement", "dream-other", "analyzer", undefined]) assert.ok(allowed(decide(dreamWrite(type, "/t/run-a/docs/memory/n.md"), c)), String(type));
+  assert.ok(denied(decide(dreamWrite("implement", "/r/CLAUDE.md"), c), /curated/));
 });
 
 test("the dream rule knows the two agents by their installed names only", () => {
@@ -575,4 +575,23 @@ test("Antigravity reviewers are denied through invoke_subagent and gated through
   assert.ok(allowed(decide(agSh("node .xworkflows/hooks/run-agent.mjs implement-front prompt-ok.txt"), cRoles)));
   assert.ok(allowed(decide(ev("write", { isSubagent: true, agent: "implement-front", writes: [{ path: "src/a.ts" }] }), cRoles)));
   assert.ok(denied(decide(ev("write", { isSubagent: true, agent: "implement-front", writes: [{ path: "AGENTS.md" }] }), cRoles), /curated/));
+
+  // read-only roles (review-small, explore, zone-review, mechanism, mechanism-cheap, pending-triage) are write-denied even when run via run-agent.mjs
+  for (const ro of ["review-small", "explore", "zone-review", "mechanism", "mechanism-cheap", "pending-triage"]) {
+    assert.ok(denied(decide(ev("write", { isSubagent: true, agent: ro, writes: [{ path: "src/a.ts" }] }), cRoles), /never edits/), ro);
+  }
+
+  // compound commands check every run-agent.mjs invocation AND still enforce direct agy -p denial
+  assert.ok(denied(decide(agSh("node .xworkflows/hooks/run-agent.mjs implement-front prompt-ok.txt && node .xworkflows/hooks/run-agent.mjs risk-review prompt-noplan.txt"), cRoles), /plan or spec/));
+  assert.ok(denied(decide(agSh("node .xworkflows/hooks/run-agent.mjs implement-front prompt-ok.txt && agy -p 'bypass'"), cRoles), /run-agent\.mjs/));
+
+  // sequential run-agent.mjs calls never deadlock on agentsBeforeWorkflow (cannot use run_workflow for fixed models)
+  const cSeq = {
+    ...mk({ files: { "/r/.xworkflows/summary.md": "status: approved\n", "/r/prompt-ok.txt": "implement T1" } }),
+    exists: (p) => p.startsWith(".agents/agents/") || p === "graphify-out",
+    config: { ...c.config, limits: { ...c.config.limits, agentsBeforeWorkflow: 2 }, antigravity: { roles: { implement: "claude-sonnet-5-5-medium", "implement-front": "claude-opus-5-5-medium" } } },
+  };
+  assert.ok(allowed(decide(agSh("node .xworkflows/hooks/run-agent.mjs implement prompt-ok.txt"), cSeq)));
+  assert.ok(allowed(decide(agSh("node .xworkflows/hooks/run-agent.mjs implement-front prompt-ok.txt"), cSeq)));
+  assert.ok(allowed(decide(agSh("node .xworkflows/hooks/run-agent.mjs review prompt-ok.txt"), cSeq)));
 });

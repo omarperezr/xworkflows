@@ -113,11 +113,32 @@ test("PostToolUse ignores non-merge, failed merge, subagents, non-main HEAD, and
   assert.equal(cFresh.st.get("handoffMerge"), "");
 });
 
-test("Stop blocks once when a merge happened without updating handoff.md, and clears once updated", () => {
+test("Stop blocks once when a merge happened without updating handoff.md, clears on continuation/stale-sha/single-block, and PostToolUse ignores quoted grep or other -C repos", () => {
   const stale = mergeCtx("main: " + "0".repeat(40) + "\n", { merged: SHA });
   const b = decide({ event: "stop", root: "/r", terminationReason: "NO_TOOL_CALL" }, stale);
   assert.equal(b.decision, "block");
   assert.match(b.reason, /handoff/);
+  // after blocking once, handoffMerge is cleared so skipping handoff does not block forever
+  assert.equal(stale.st.get("handoffMerge"), "");
+  assert.deepEqual(decide({ event: "stop", root: "/r", terminationReason: "NO_TOOL_CALL" }, stale), { decision: "allow" });
+
+  // continuationActive clears handoffMerge once handoff.md is fresh so a later normal commit does not false-block
+  const cont = mergeCtx(file, { merged: SHA });
+  assert.deepEqual(decide({ event: "stop", root: "/r", continuationActive: true }, cont), { decision: "allow" });
+  assert.equal(cont.st.get("handoffMerge"), "");
+
+  // stale handoffMerge from an older sha clears without blocking a newer normal commit on main
+  const newer = mergeCtx("main: " + "0".repeat(40) + "\n", { sha: "c".repeat(40), merged: SHA });
+  assert.deepEqual(decide({ event: "stop", root: "/r", terminationReason: "NO_TOOL_CALL" }, newer), { decision: "allow" });
+  assert.equal(newer.st.get("handoffMerge"), "");
+
+  // grep mentioning git merge --no-ff or merging in another -C repo never arms handoffMerge
+  const cGrep = mergeCtx(null);
+  assert.deepEqual(decide({ event: "postTool", root: "/r", input: { command: "git grep 'use git merge --no-ff here'" } }, cGrep), { decision: "allow" });
+  assert.equal(cGrep.st.get("handoffMerge"), undefined);
+  const cOther = mergeCtx(null);
+  assert.deepEqual(decide({ event: "postTool", root: "/r", input: { command: "git -C /other-repo merge --no-ff feat-1" } }, cOther), { decision: "allow" });
+  assert.equal(cOther.st.get("handoffMerge"), undefined);
   assert.match(b.reason, /Next: \/clear/);
   // Loop & abort guards let stop through
   for (const over of [

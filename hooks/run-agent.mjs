@@ -61,9 +61,20 @@ export function judge(role, report, config, agentName = (r) => r) {
   return handback({ kind: "handback", agent: role, message: report }, { config, agentName, save: () => {} });
 }
 
-export function main(argv, { cwd = process.cwd(), env = process.env, run = spawnSync, out = (s) => process.stdout.write(s), err = (s) => process.stderr.write(s) } = {}) {
+const ROLE_RE = /^[A-Za-z0-9_-]+$/;
+const readGitSnapshot = (cwd) => {
+  try {
+    const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd, encoding: "utf8" });
+    const st = spawnSync("git", ["status", "--porcelain"], { cwd, encoding: "utf8" });
+    if (head.status !== 0 && st.status !== 0) return "";
+    return `${String(head.stdout ?? "").trim()}\n${String(st.stdout ?? "")}`;
+  } catch { return ""; }
+};
+
+export function main(argv, { cwd = process.cwd(), env = process.env, run = spawnSync, out = (s) => process.stdout.write(s), err = (s) => process.stderr.write(s), gitStatus = () => readGitSnapshot(cwd) } = {}) {
   const [role, file] = argv;
   if (!role || !file) { err("usage: node .xworkflows/hooks/run-agent.mjs <role> <prompt file>\n"); return 2; }
+  if (!ROLE_RE.test(role)) { err(`run-agent: invalid role name ${JSON.stringify(role)}\n`); return 2; }
   let config, tiers, prompt, agentText;
   try { config = load(cwd); } catch (e) { err(`run-agent: ${e.message}\n`); return 2; }
   try { tiers = JSON.parse(readFileSync(join(cwd, ".xworkflows", "tiers.json"), "utf8")); } catch { err("run-agent: .xworkflows/tiers.json is missing or does not parse\n"); return 2; }
@@ -74,14 +85,24 @@ export function main(argv, { cwd = process.cwd(), env = process.env, run = spawn
   const p = plan({ role, prompt, agentText, config, tiers, env, agentName });
   if (p.error) { err(`run-agent: ${p.error}\n`); return 2; }
   let r;
+  let extraNotice = "";
+  const snapBefore = p.models.length > 1 ? String(gitStatus() ?? "") : "";
   for (let i = 0; i < p.models.length; i++) {
     const model = p.models[i];
-    r = run(p.bin, p.argsFor(model), { cwd, env: p.env, encoding: "utf8", maxBuffer: 1 << 26 });
+    const args = p.argsFor(model);
+    if (extraNotice) args[1] = `${extraNotice}\n\n${args[1]}`;
+    r = run(p.bin, args, { cwd, env: p.env, encoding: "utf8", maxBuffer: 1 << 26 });
     if (!r.error && r.status === 0) break;
     const why = r.error?.message ?? (r.signal ? `signal ${r.signal}` : `exit ${r.status}`);
-    const stop = r.error?.code === "ENOENT" || r.signal === "SIGINT" || r.signal === "SIGTERM" || i === p.models.length - 1;
+    const interrupted = r.signal === "SIGINT" || r.signal === "SIGTERM" || r.status === 130 || r.status === 143;
+    const stop = r.error?.code === "ENOENT" || interrupted || i === p.models.length - 1;
     if (stop) { err(`run-agent: ${p.bin} failed on ${model} (${why})\n${r.stderr ?? ""}`); return 2; }
-    err(`run-agent: ${model} failed (${why}), falling back to ${p.models[i + 1]}\n`);
+    const detail = String(r.stderr ?? "").trim();
+    err(`run-agent: ${model} failed (${why})${detail ? `: ${detail}` : ""}, falling back to ${p.models[i + 1]}\n`);
+    const snapAfter = String(gitStatus() ?? "");
+    if (snapAfter !== snapBefore) {
+      extraNotice = `FALLBACK NOTICE: the previous attempt (${model}) failed mid-run after modifying the workspace. Inspect \`git status\` and \`git diff\` first and continue from the current state without discarding good work.\nCurrent workspace snapshot:\n${snapAfter.trim()}`;
+    }
   }
   const report = String(r.stdout ?? "");
   out(report);

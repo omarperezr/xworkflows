@@ -137,7 +137,7 @@ test("the small reviewer is asked for the reviewer's keys", () => {
 test("the new implementers are asked for the implementer's keys", () => {
   for (const a of ["implement-sql", "implement-front"]) assert.ok(denied(run("done", a, { ...fake(), config: { ...config, roles: DEFAULTS.roles } })), a);
 });
-test("red: denies syntax, missing-export, missing-module and missing-SQL-function false reds", () => {
+test("red: denies missing-export, missing-module and missing-SQL-function false reds for implementers only, and allows genuine runtime SyntaxError/test-name/verifier reds", () => {
   const cases = [
     "red: a.test.ts::x - SyntaxError: The requested module './x.ts' does not provide an export named 'foo'",
     "red: a.test.ts::x - Error: Cannot find module './missing.ts'",
@@ -149,6 +149,15 @@ test("red: denies syntax, missing-export, missing-module and missing-SQL-functio
     assert.ok(denied(r), red);
     assert.match(r.reason, /not red/i, red);
   }
-  assert.equal(run("red: a.test.ts::x - AssertionError: 500 !== 300\ngreen: a.test.ts::x\nskipped: nothing\nsha: abc1234").decision, "allow");
-  assert.equal(run("red: a.test.ts::x - TypeError: rows.map is not a function\ngreen: a.test.ts::x\nskipped: nothing\nsha: abc1234").decision, "allow");
+  const genuine = [
+    "red: a.test.ts::x - AssertionError: 500 !== 300",
+    "red: a.test.ts::x - TypeError: rows.map is not a function",
+    "red: a.test.ts::rejects SyntaxError input - AssertionError: expected false",
+    "red: a.test.ts::throws SyntaxError - AssertionError [ERR_ASSERTION]: Missing expected exception (SyntaxError).",
+    "red: a.test.ts::handles truncated JSON - SyntaxError: Unexpected end of JSON input",
+  ];
+  for (const red of genuine) {
+    assert.equal(run(`${red}\ngreen: a.test.ts::x\nskipped: nothing\nsha: abc1234`).decision, "allow", red);
+  }
+  assert.equal(run("red: db/t.sql::c - function public.calc_tax(uuid) does not exist", "verify-finding").decision, "allow");
 });

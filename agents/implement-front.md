@@ -45,5 +45,5 @@ Otherwise the report starts with these lines, each key at the start of a line in
 - `green: <test file>::<case>`, the same test passing after.
 - `skipped: <what was left out and why>` (or `skipped: nothing`).
 - `sha: <commit>` (or `sha: not committed`).
-Only a change with no logic (text, rename, config) may use `no-test: <reason>` in place of `red:` and `green:`.
+Only a change with no logic (text, rename, config) or a pure refactor covered by existing contract tests may use `no-test: <reason>` in place of `red:` and `green:`.
 Then one line per file changed and `<name>: ok` per `checks.project` command. No diffs.

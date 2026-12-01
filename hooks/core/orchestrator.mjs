@@ -1,5 +1,5 @@
 import path from "node:path";
-import { antigravityRoleModels, get, inPaths, memoryDir, sealRe, DEFAULTS } from "./config.mjs";
+import { antigravityRoleModels, get, inPaths, memoryDir, reviewerRoles, sealRe, DEFAULTS } from "./config.mjs";
 
 const MARKS = ["orchestrate", "adapt", "full-review", "next-step", "dream"];
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -25,9 +25,10 @@ export function decide(ev, ctx) {
   const under = (p, prefixes) => { const r = rel(p); return !r.startsWith("..") && inPaths(r, prefixes); };
 
   if (ev.isSubagent) {
-    // reviewers never edit files (also enforces read-only when launched via run-agent.mjs)
+    // read-only roles never edit files (also enforces read-only when launched via run-agent.mjs)
     const isRole = (id) => id && String(ev.agent ?? "").endsWith(id) && ev.agent === (ctx.agentName?.(id) ?? id);
-    if ((ev.writes ?? []).length && [config.roles.reviewer, config.roles.riskReviewer, config.roles.riskReviewerLite].some(isRole))
+    const readOnly = [...reviewerRoles(config.roles), config.roles.lookup, "zone-review", "mechanism", "mechanism-cheap", "pending-triage"];
+    if ((ev.writes ?? []).length && readOnly.some(isRole))
       return deny(`${ev.agent} never edits files: report findings only.`);
     // the installed name is the id or xwf-<id>: an agent whose name ends otherwise costs no read
     const dream = ["dream-analyzer", "dream-organizer"].some((id) => String(ev.agent ?? "").endsWith(id) && ev.agent === (ctx.agentName?.(id) ?? id));
@@ -143,14 +144,15 @@ export function decide(ev, ctx) {
       if (codeAlt && new RegExp(`${searchLead}[^|;&\\n]*(^|[\\s"'=])(\\./|${esc(root)}/)?(${codeAlt})`).test(read))
         return deny(`Ask the index first: run \`${idx} "<topic>"\` before grepping code.`);
     }
-    // run-agent.mjs launches a reviewer through agy -p: judged as launching that agent
+    // run-agent.mjs launches fixed-model roles through agy -p: judge every invocation in compound commands, then still enforce direct agy -p denial
     const script = `(?:"[^"]*run-agent\\.mjs"|'[^']*run-agent\\.mjs'|(${word}*/)?run-agent\\.mjs)`;
     const arg = `(?:"([^"]+)"|'([^']+)'|(${word}+))`;
-    const ra = new RegExp(`(^|[;&|(\\n][ \\t\\r]*)${env}(${word}*/)?node[ \\t]+${script}[ \\t]+${arg}[ \\t]+${arg}`).exec(code);
-    if (ra) {
+    const raRe = new RegExp(`(^|[;&|(\\n][ \\t\\r]*)${env}(${word}*/)?node[ \\t]+${script}[ \\t]+${arg}[ \\t]+${arg}`, "g");
+    for (const ra of code.matchAll(raRe)) {
       const role = ra[ra.length - 6] ?? ra[ra.length - 5] ?? ra[ra.length - 4];
       const file = ra[ra.length - 3] ?? ra[ra.length - 2] ?? ra[ra.length - 1];
-      return agentGate({ ...ev, kind: "agent", agent: role, prompt: ctx.readFile(path.resolve(ev.root, file)) ?? "", viaRunner: true });
+      const res = agentGate({ ...ev, kind: "agent", agent: role, prompt: ctx.readFile(path.resolve(ev.root, file)) ?? "", viaRunner: true });
+      if (res.decision === "deny") return res;
     }
     // In Antigravity, never bypass orchestrator/handback gates by running `agy -p` directly from the main session.
     if (ev.toolDir === ".agents" && new RegExp(`(^|[;&|(\\n][ \\t\\r]*)${env}(${word}*/)?agy(?:[ \\t]+[^;&|\\n]*)?[ \\t]+(-p|--print|--prompt)(?:$|[ \\t=])`).test(code))
@@ -210,7 +212,7 @@ export function decide(ev, ctx) {
       if (ctx.state("risk") === batchKey)
         return deny(`${type} already reviewed this batch (${branch || "detached"}, ${doc}): confirm fixes with ${roles.reviewer} at effort high, never a second ${type}.`);
       ctx.save("risk", batchKey);
-    } else {
+    } else if (!ev.viaRunner) {
       const n = Number(ctx.state("agents")) || 0;
       if (n >= limits.agentsBeforeWorkflow)
         return deny(`Another agent without a decision from ${config.owner} in between: use a Workflow.`);

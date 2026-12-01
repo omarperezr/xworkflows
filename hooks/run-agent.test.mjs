@@ -129,4 +129,36 @@ test("run-agent: antigravity.roles dispatches implementers with concrete models,
   });
   assert.equal(code3, 2);
   assert.deepEqual(tried3, ["claude-opus-5-5-medium"]);
+
+  // Exit 130 / 143 stops without fallback; invalid role rejected; Model 1 stderr printed and dirty-workspace note injected on fallback
+  const tried130 = [];
+  assert.equal(main(["implement-front", "p.md"], {
+    cwd: root, env: { PATH: "/bin" }, out: () => {}, err: () => {},
+    run: (_bin, args) => { tried130.push(args[3]); return { status: 130, stdout: "", stderr: "interrupted" }; },
+  }), 2);
+  assert.deepEqual(tried130, ["claude-opus-5-5-medium"]);
+
+  const errsBadRole = [];
+  assert.equal(main(["../evil", "p.md"], { cwd: root, env: { PATH: "/bin" }, out: () => {}, err: (s) => errsBadRole.push(s), run: () => ({ status: 0, stdout: "" }) }), 2);
+  assert.match(errsBadRole.join(""), /invalid role/i);
+
+  const promptsSeen = [];
+  const errsDirty = [];
+  let call = 0;
+  const codeDirty = main(["implement-front", "p.md"], {
+    cwd: root,
+    env: { PATH: "/bin" },
+    out: () => {},
+    err: (s) => errsDirty.push(s),
+    gitStatus: () => (call === 0 ? "" : " M src/app.ts\n"),
+    run: (_bin, args) => {
+      call += 1;
+      promptsSeen.push(args[1]);
+      if (call === 1) return { status: 1, stdout: "", stderr: "rate limit hit mid-run" };
+      return { status: 0, stdout: okReport, stderr: "" };
+    },
+  });
+  assert.equal(codeDirty, 0);
+  assert.match(errsDirty.join(""), /rate limit hit mid-run/);
+  assert.match(promptsSeen[1], /previous attempt.*src\/app\.ts/is);
 });

@@ -10,7 +10,14 @@ const SHAPE = {
   "discarded:": "`discarded: <why the finding does not hold>`",
 };
 
-const FALSE_RED = /\b(?:SyntaxError|Cannot find module|ERR_MODULE_NOT_FOUND|does not provide an export)\b|\bfunction\s+[\w."]+\([^)]*\)\s+does not exist\b/i;
+const FALSE_RED = /\b(?:Cannot find module|ERR_MODULE_NOT_FOUND|does not provide an export)\b|\bfunction\s+[\w."]+\([^)]*\)\s+does not exist\b/i;
+
+const hasFalseRed = (msg) => msg.split(/\r?\n/).some((l) => {
+  if (!/^[\s*>`-]*red:/i.test(l)) return false;
+  const sep = l.indexOf(" - ");
+  const detail = sep >= 0 ? l.slice(sep + 3) : l.replace(/^[\s*>`-]*red:\s*/i, "");
+  return FALSE_RED.test(detail);
+});
 
 export function decide(ev, ctx) {
   if (ev.kind !== "handback") return { decision: "allow" };
@@ -36,8 +43,8 @@ export function decide(ev, ctx) {
     missing = ["red:", "green:", "skipped:", "sha:"].filter((k) => !has(k) && !(noTest && (k === "red:" || k === "green:")));
   }
   if (!missing.length) {
-    if ((implementer || verifier) && msg.split(/\r?\n/).some((l) => /^[\s*>`-]*red:/i.test(l) && FALSE_RED.test(l))) {
-      return { decision: "deny", reason: "A syntax error, missing module, missing export or missing SQL function is not red (TDD skill): add the empty stub first, run the test until the behavior assertion fails, and report that assertion failure in `red:`." };
+    if (implementer && hasFalseRed(msg)) {
+      return { decision: "deny", reason: "A missing module, missing export or missing SQL function is not red (TDD skill): add the empty stub first, run the test until the behavior assertion fails, and report that assertion failure in `red:`." };
     }
     return pass(ctx);
   }
