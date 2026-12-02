@@ -155,6 +155,7 @@ test("red: denies missing-export, missing-module and missing-SQL-function false 
     "red: a.test.ts::rejects SyntaxError input - AssertionError: expected false",
     "red: a.test.ts::throws SyntaxError - AssertionError [ERR_ASSERTION]: Missing expected exception (SyntaxError).",
     "red: a.test.ts::handles truncated JSON - SyntaxError: Unexpected end of JSON input",
+    "red: a.test.ts::handles Cannot find module cleanly - AssertionError: expected null",
   ];
   for (const red of genuine) {
     assert.equal(run(`${red}\ngreen: a.test.ts::x\nskipped: nothing\nsha: abc1234`).decision, "allow", red);

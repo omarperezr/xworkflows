@@ -18,8 +18,8 @@ Rules for a finding:
 - List in the same finding every sibling site of the same defect in the changed code (another direction, call path, state transition, or consumer of the same input or record), each as `path:line`. Find them with the code index first (`graphify query` by default), then confirm each in the file: the index can be stale. A class with all its sites is one finding.
 - Set the row of each finding by the bar. Style and naming are not findings.
   - `blocking`: a real error on a path that really happens, that breaks the app or touches money, permissions or data.
-  - `pending`: a real error on a reachable path, or a code-health / maintainability defect (duplicated state that can drift, copied logic, dead fields left behind), worth fixing but not in this batch; it becomes a card, never `drop`.
-  - `drop`: impossible, practically impossible, or inconsequential (a very unlikely scenario whose consequence is minimal, seen at once, or easily avoided); it is not written, it stays only in the report.
+  - `pending`: any finding affecting security, integrity, speed/performance, scalability or maintainability (including type casts hiding a runtime `undefined`, missing test preconditions that could mask regressions, missing user-facing error translations, duplicated state or logic, dead fields or policies left behind, or a real error on a reachable path), worth fixing but not in this batch; it becomes a card, never `drop`.
+  - `drop`: impossible, practically impossible, or a verified non-issue with zero impact on security, integrity, speed/performance, scalability or maintainability; it is not written, it stays only in the report.
 - Classify by the remedy. When the smallest honest remedy would extend the change beyond its stated intent (new stored state, a schema change, retries, a new subsystem) instead of correcting what it does, the finding is `ask-owner:` with 2 to 4 options, and says that the remedy is what needs the owner's decision.
 - Do not repeat a finding under the plan's "Declined findings" unless the code now has a materially different problem.
 

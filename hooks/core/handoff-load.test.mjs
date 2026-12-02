@@ -146,7 +146,7 @@ test("Stop blocks once when a merge happened without updating handoff.md, clears
     { stopHookActive: true },
     { terminationReason: "USER_CANCELED" },
     { isSubagent: true },
-  ]) assert.deepEqual(decide({ event: "stop", root: "/r", ...over }, stale), { decision: "allow" });
+  ]) assert.deepEqual(decide({ event: "stop", root: "/r", ...over }, mergeCtx("main: " + "0".repeat(40) + "\n", { merged: SHA })), { decision: "allow" });
   // No merge recorded -> allow
   assert.deepEqual(decide({ event: "stop", root: "/r" }, mergeCtx(null)), { decision: "allow" });
   // Updated handoff -> allow and clear state

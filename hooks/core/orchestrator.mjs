@@ -148,15 +148,13 @@ export function decide(ev, ctx) {
     const script = `(?:"[^"]*run-agent\\.mjs"|'[^']*run-agent\\.mjs'|(${word}*/)?run-agent\\.mjs)`;
     const arg = `(?:"([^"]+)"|'([^']+)'|(${word}+))`;
     const raRe = new RegExp(`(^|[;&|(\\n][ \\t\\r]*)${env}(${word}*/)?node[ \\t]+${script}[ \\t]+${arg}[ \\t]+${arg}`, "g");
-    for (const ra of code.matchAll(raRe)) {
-      const role = ra[ra.length - 6] ?? ra[ra.length - 5] ?? ra[ra.length - 4];
-      const file = ra[ra.length - 3] ?? ra[ra.length - 2] ?? ra[ra.length - 1];
-      const res = agentGate({ ...ev, kind: "agent", agent: role, prompt: ctx.readFile(path.resolve(ev.root, file)) ?? "", viaRunner: true });
-      if (res.decision === "deny") return res;
-    }
+    const runs = [...code.matchAll(raRe)].map((ra) => ({ ...ev, kind: "agent", agent: ra[ra.length - 6] ?? ra[ra.length - 5] ?? ra[ra.length - 4], prompt: ctx.readFile(path.resolve(ev.root, ra[ra.length - 3] ?? ra[ra.length - 2] ?? ra[ra.length - 1])) ?? "", viaRunner: true }));
     // In Antigravity, never bypass orchestrator/handback gates by running `agy -p` directly from the main session.
     if (ev.toolDir === ".agents" && new RegExp(`(^|[;&|(\\n][ \\t\\r]*)${env}(${word}*/)?agy(?:[ \\t]+[^;&|\\n]*)?[ \\t]+(-p|--print|--prompt)(?:$|[ \\t=])`).test(code))
       return deny("Do not run `agy -p` directly from the main session: dispatch fixed-model roles through `node .xworkflows/hooks/run-agent.mjs <role> <prompt file>` so orchestrator and handback gates apply.");
+    // every segment is judged before any saves state, so a denied command never blocks a clean retry
+    for (const r of runs) { const res = agentGate({ ...r, dry: true }); if (res.decision === "deny") return res; }
+    for (const r of runs) { const res = agentGate(r); if (res.decision === "deny") return res; }
     return allow;
   }
 
@@ -211,7 +209,7 @@ export function decide(ev, ctx) {
       }
       if (ctx.state("risk") === batchKey)
         return deny(`${type} already reviewed this batch (${branch || "detached"}, ${doc}): confirm fixes with ${roles.reviewer} at effort high, never a second ${type}.`);
-      ctx.save("risk", batchKey);
+      if (!ev.dry) ctx.save("risk", batchKey);
     } else if (!ev.viaRunner) {
       const n = Number(ctx.state("agents")) || 0;
       if (n >= limits.agentsBeforeWorkflow)

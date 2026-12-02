@@ -32,8 +32,8 @@ Write `P-<n>`, `Origin:`, `Status:` and the status words exactly as shown, in En
 Every finding is set to one row:
 
 - `blocking`: a real error on a path that really happens, that breaks the app or touches money, permissions or data.
-- `pending`: a real error on a reachable path, worth fixing but not in this batch; it becomes a card.
-- `drop`: impossible, practically impossible, or inconsequential (a very unlikely scenario whose consequence is minimal, seen at once, or easily avoided); it is not written, it stays only in the report.
+- `pending`: any finding affecting security, integrity, speed/performance, scalability or maintainability (including type casts hiding a runtime `undefined`, missing test preconditions that could mask regressions, missing user-facing error translations, duplicated state or logic, dead fields or policies left behind, or a real error on a reachable path), worth fixing but not in this batch; it becomes a card, never `drop`.
+- `drop`: impossible, practically impossible, or a verified non-issue with zero impact on security, integrity, speed/performance, scalability or maintainability; it is not written, it stays only in the report.
 
 Examples from this repository's own cards:
 
