@@ -18,7 +18,10 @@ function runs(ctx, root, config) {
   });
 }
 
-export function decide(ev, ctx) {
+export function decide(ev, base) {
+  // a shell command's state writes are staged and flushed once on allow, so a denied compound command writes nothing and each gate sees the earlier writes of the same command
+  const staged = new Map();
+  const ctx = ev.kind === "shell" ? { ...base, state: (k) => (staged.has(k) ? staged.get(k) : base.state(k)), save: (k, v) => void staged.set(k, v) } : base;
   const { config } = ctx;
   const deny = (reason) => ({ decision: "deny", reason });
   const rel = (p) => path.relative(ev.root, path.resolve(ev.root, String(p).replaceAll("\\", "/"))).replaceAll("\\", "/");
@@ -152,9 +155,8 @@ export function decide(ev, ctx) {
     // In Antigravity, never bypass orchestrator/handback gates by running `agy -p` directly from the main session.
     if (ev.toolDir === ".agents" && new RegExp(`(^|[;&|(\\n][ \\t\\r]*)${env}(${word}*/)?agy(?:[ \\t]+[^;&|\\n]*)?[ \\t]+(-p|--print|--prompt)(?:$|[ \\t=])`).test(code))
       return deny("Do not run `agy -p` directly from the main session: dispatch fixed-model roles through `node .xworkflows/hooks/run-agent.mjs <role> <prompt file>` so orchestrator and handback gates apply.");
-    // every segment is judged before any saves state, so a denied command never blocks a clean retry
-    for (const r of runs) { const res = agentGate({ ...r, dry: true }); if (res.decision === "deny") return res; }
     for (const r of runs) { const res = agentGate(r); if (res.decision === "deny") return res; }
+    for (const [k, v] of staged) base.save(k, v);
     return allow;
   }
 
@@ -209,7 +211,7 @@ export function decide(ev, ctx) {
       }
       if (ctx.state("risk") === batchKey)
         return deny(`${type} already reviewed this batch (${branch || "detached"}, ${doc}): confirm fixes with ${roles.reviewer} at effort high, never a second ${type}.`);
-      if (!ev.dry) ctx.save("risk", batchKey);
+      ctx.save("risk", batchKey);
     } else if (!ev.viaRunner) {
       const n = Number(ctx.state("agents")) || 0;
       if (n >= limits.agentsBeforeWorkflow)

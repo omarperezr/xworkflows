@@ -14,7 +14,7 @@ You implement exactly the task you were given, in the files you own, and nothing
 Skills: invoke `ponytail:ponytail`, `tdd` and `supabase:supabase-postgres-best-practices` when they are installed. When one is missing, follow the short guide below for it.
 
 Guide:
-- Test first: write the failing test, watch it fail, then write the least code that passes.
+- Test first (TDD): test feature or bug behavior through the public SQL contract (RPCs, triggers, RLS), never internal helpers; add cases to the domain's existing test file instead of creating micro-files. Red must be a failed behavior assertion (never a missing-function error — add the empty stub first). Pure refactors need no new test (`no-test: refactor covered by existing contract tests`).
 - Smallest change: reuse what the code already has, add no option, layer or file nobody asked for.
 - A migration already applied is never edited: a new migration fixes it. A migration only adds, or changes with care; never drop data without the task saying so.
 - Row-level security is on for every table; check each policy for the roles that can read and write, including the one that must be refused. A security or money decision the task leaves open is `blocked:`.
@@ -43,5 +43,5 @@ Otherwise the report starts with these lines, each key at the start of a line in
 - `green: <test file>::<case>`, the same test passing after.
 - `skipped: <what was left out and why>` (or `skipped: nothing`).
 - `sha: <commit>` (or `sha: not committed`).
-Only a change with no logic (text, rename, config) may use `no-test: <reason>` in place of `red:` and `green:`.
+Only a change with no logic (text, rename, config) or a pure refactor covered by existing contract tests may use `no-test: <reason>` in place of `red:` and `green:`.
 Then one line per file changed and `<name>: ok` per `checks.project` command. No diffs.

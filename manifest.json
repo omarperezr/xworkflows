@@ -495,9 +495,9 @@
         }
       ],
       "files": {
-        "hooks/core/orchestrator.mjs": "64eb870d1171f22803029bab5dc31e520259d7430268ca73b14da7370ecab44d"
+        "hooks/core/orchestrator.mjs": "fc39e4dd4df13405d0598d444a74d80bc79242feba6dd08cce2d2241aa3ce2e4"
       },
-      "sha256": "ef7ecd5388d4d7cd8d85ba25e5d37c99f6596355014c3cf2ba0d9907fc30115f"
+      "sha256": "e3db9f0ff6b9efb9f27086a5130e63741e34ba12e9724dcabe6bf336c12bc867"
     },
     {
       "id": "handback",
@@ -864,13 +864,13 @@
         "antigravity"
       ],
       "files": {
-        "skills/pending/SKILL.md": "26a8f1ecb30c840607cfa80ee95a6e6761b3c9f877d529570587c63969a3ae91",
+        "skills/pending/SKILL.md": "147db6b6fffc6f4d33ec7c1cbb040fd409b23aa3d4a309f86c4126807fadda25",
         "templates/PENDING.md": "024be763b231bbc39ea583635fe25413985745180345c5e731119a5f4259551f",
         "skills/pending/triage.mjs": "e1fa871419ef8e36d025a9ca3ed2a146b9e5feb8f916e79431ccaf8fb5d0ddb4",
         "skills/pending/triage.workflow.js": "efc9ff0b88380989ce2a0db3aa5ce21584f7b0068e5e189c41682c8b0767a23d",
         "skills/pending/triage.workflow.py": "9b399dda7d4787ba9ea0e9dabe57305794041cee2e6d3695adf9aa1d9196b080"
       },
-      "sha256": "7106b0ff33a939850289c0248d17cf8fdec9ab5cf54939d26ed90ab2715c5e84"
+      "sha256": "c8e0cc229d8d9071efe6af3b263b539c0337ad89e087667dd997db7e1cd23d56"
     },
     {
       "id": "tdd",

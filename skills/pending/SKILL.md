@@ -42,7 +42,6 @@ Examples from this repository's own cards:
 - `pending`, P-206: in a repository of about 18,000 tracked files install turns on only one plugin and doctor says ok. Real, but only in huge repositories, so it waits for its batch.
 - `pending`, P-151: doctor can say ok while a session start is over its byte budget, and a line that does not fit is left out. Real, nothing is lost, not urgent.
 - `drop`, P-176: a tier renamed between two versions is not known as the earlier text. No tier has been renamed, so it cannot happen today.
-- `drop`, P-157: after uninstall, a hand-edited shared hook can refuse a push. It is visible at once and a reinstall fixes it.
 
 ## Add
 
