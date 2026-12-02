@@ -12,3 +12,4 @@ Goal: G1
 - Suite completa de hooks, checks y skills (`1221/1221 pass`).
 
 ## Revisión
+risk-review ok at 3f9e62d
