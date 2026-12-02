@@ -18,7 +18,10 @@ function runs(ctx, root, config) {
   });
 }
 
-export function decide(ev, ctx) {
+export function decide(ev, base) {
+  // a shell command's state writes are staged and flushed once on allow, so a denied compound command writes nothing and each gate sees the earlier writes of the same command
+  const staged = new Map();
+  const ctx = ev.kind === "shell" ? { ...base, state: (k) => (staged.has(k) ? staged.get(k) : base.state(k)), save: (k, v) => void staged.set(k, v) } : base;
   const { config } = ctx;
   const deny = (reason) => ({ decision: "deny", reason });
   const rel = (p) => path.relative(ev.root, path.resolve(ev.root, String(p).replaceAll("\\", "/"))).replaceAll("\\", "/");
@@ -148,15 +151,12 @@ export function decide(ev, ctx) {
     const script = `(?:"[^"]*run-agent\\.mjs"|'[^']*run-agent\\.mjs'|(${word}*/)?run-agent\\.mjs)`;
     const arg = `(?:"([^"]+)"|'([^']+)'|(${word}+))`;
     const raRe = new RegExp(`(^|[;&|(\\n][ \\t\\r]*)${env}(${word}*/)?node[ \\t]+${script}[ \\t]+${arg}[ \\t]+${arg}`, "g");
-    for (const ra of code.matchAll(raRe)) {
-      const role = ra[ra.length - 6] ?? ra[ra.length - 5] ?? ra[ra.length - 4];
-      const file = ra[ra.length - 3] ?? ra[ra.length - 2] ?? ra[ra.length - 1];
-      const res = agentGate({ ...ev, kind: "agent", agent: role, prompt: ctx.readFile(path.resolve(ev.root, file)) ?? "", viaRunner: true });
-      if (res.decision === "deny") return res;
-    }
+    const runs = [...code.matchAll(raRe)].map((ra) => ({ ...ev, kind: "agent", agent: ra[ra.length - 6] ?? ra[ra.length - 5] ?? ra[ra.length - 4], prompt: ctx.readFile(path.resolve(ev.root, ra[ra.length - 3] ?? ra[ra.length - 2] ?? ra[ra.length - 1])) ?? "", viaRunner: true }));
     // In Antigravity, never bypass orchestrator/handback gates by running `agy -p` directly from the main session.
     if (ev.toolDir === ".agents" && new RegExp(`(^|[;&|(\\n][ \\t\\r]*)${env}(${word}*/)?agy(?:[ \\t]+[^;&|\\n]*)?[ \\t]+(-p|--print|--prompt)(?:$|[ \\t=])`).test(code))
       return deny("Do not run `agy -p` directly from the main session: dispatch fixed-model roles through `node .xworkflows/hooks/run-agent.mjs <role> <prompt file>` so orchestrator and handback gates apply.");
+    for (const r of runs) { const res = agentGate(r); if (res.decision === "deny") return res; }
+    for (const [k, v] of staged) base.save(k, v);
     return allow;
   }
 

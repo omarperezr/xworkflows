@@ -6,7 +6,7 @@
   "pieces": {
     "hook-runtime": {
       "version": "0.1.0",
-      "sha256": "b68b88c0fc9f40cd812c715a9f295b37640e0a0d04698133f03485e45f4da02e"
+      "sha256": "122c871b706bb8e98bffecfdb5f21347c3a8d43e50e4da234d2d357fff5371fb"
     },
     "design-first": {
       "version": "0.1.0",
@@ -22,11 +22,11 @@
     },
     "adapt-gates": {
       "version": "0.1.0",
-      "sha256": "913b3479ada56045b99d00d2d353510abf6801310957ba47db8d991480604b98"
+      "sha256": "0baa64b335d6c11ddcc144398ce2d571331e28908d946cfe2434c91d7e670d91"
     },
     "adapt-record": {
       "version": "0.1.0",
-      "sha256": "059fe7b93a26c989a356d9ac5a02541e55ee039e7498cc19423e3d5173b7d686"
+      "sha256": "86088396c63b7a0cbc89f7bb26eb6dddf1d8640096a8777c903a8e465851dbfe"
     },
     "grill": {
       "version": "95249b0b49782349740fd9b8c6ce32b4e59e497a",
@@ -34,11 +34,15 @@
     },
     "explore": {
       "version": "0.1.0",
-      "sha256": "db94fb8cc7ebee7eab9df55b7a29c6be7ca279b365072e3a5f398d71e7c9b6cb"
+      "sha256": "1d41060282ce004cbb527ab67fa5774d561e99d1b1a1be2eb827499af67d6e48"
     },
     "mechanism": {
       "version": "0.1.0",
       "sha256": "2cbe54ddaac3c2fd509e1c2589576ada6765743175c5f15f8cc4a4b82ebeb84d"
+    },
+    "mechanism-cheap": {
+      "version": "0.1.0",
+      "sha256": "7b80ce65f3360457ac62a44b9060e85688ff7003981f168a5fd79aa3288cc778"
     },
     "thermo-nuclear-review": {
       "version": "dc415439eebed0cd8fddb11e896dee43bce9d8b0",
@@ -50,7 +54,7 @@
     },
     "zone-review": {
       "version": "0.1.0",
-      "sha256": "a20ba232fed9b499acef951fadf6156a658dd2890005898c1f9ed374c9c619a3"
+      "sha256": "99568f17f2a371028eec79c1ce1634bfab0864a6a8cf81f08e3cfad0db3c87f9"
     },
     "verify-finding": {
       "version": "0.1.0",
@@ -58,11 +62,11 @@
     },
     "adapt": {
       "version": "0.1.0",
-      "sha256": "d5336e7e89c37b453e16d665a5a878f089f2f79492307533a7c062f620230a82"
+      "sha256": "42e5c09073400e2ee3ef6c515e1e47f45ebc9430dddaa360fa38cedf22b24475"
     },
     "full-review": {
       "version": "0.1.0",
-      "sha256": "021a772857a56a8d6dbf71197328003e4497db422c0a628dd23360a06ed9b8c7"
+      "sha256": "fa0e9401d02e502155632653782d7e163855505167fe9ab28cfa6807514861ae"
     },
     "next-step": {
       "version": "0.1.0",
@@ -70,15 +74,15 @@
     },
     "orchestrator": {
       "version": "0.1.0",
-      "sha256": "8977b13ce372a2051707263c84aa3a17047d9e8b554a5604373fa57e083dee80"
+      "sha256": "e3db9f0ff6b9efb9f27086a5130e63741e34ba12e9724dcabe6bf336c12bc867"
     },
     "handback": {
       "version": "0.1.0",
-      "sha256": "37ba54f706c62ec85e1ce19e7a92ef01afd62bd471b51d3408b2a2c3320c73eb"
+      "sha256": "ba3a0fa0d0c0bc8c37cf4cf68949da06e895927a9822df0db7d3497077b5229e"
     },
     "memory": {
       "version": "0.1.0",
-      "sha256": "c9d1bce2b820cf2f311af1e1cf4e7c87896935b661ad4023ea8a5bc78796a790"
+      "sha256": "3e550020f2c309d1dcf70fadd2ac392fca62baa6cec1fdf190509c12a0ddf289"
     },
     "modes": {
       "version": "0.1.0",
@@ -86,23 +90,23 @@
     },
     "handoff-load": {
       "version": "0.1.0",
-      "sha256": "3c9f12105cdfc5055f4dd9b895aad4d94eff5ffd219b165680263cb1818c7a4b"
+      "sha256": "fde639627e6acb6dd7860dd6ff2dd9a0a7fde88f3e6140c114d0e83e3ec27086"
     },
     "implement": {
       "version": "0.1.0",
-      "sha256": "2531ec77a18fe652e915cf8968ec7d1ef358efda48c3cf3666a67ba2ebf6b32c"
+      "sha256": "cc6fed28fb3768b365aa11331ba817159a758eaa81642d3ae97a40151b51851a"
     },
     "review-small": {
       "version": "0.1.0",
-      "sha256": "30a903b5d97e5940dfb8b9f144aab53468ea0052acb83652453b6c73f420bae8"
+      "sha256": "07a041382db80c563d3b108548dfb439f1631af20a3c0cd3b615b5aea396c95a"
     },
     "implement-sql": {
       "version": "0.1.0",
-      "sha256": "cd9a4e40904c6f4d633bc279d84b9a0377d400005cff63e582337d46b2706573"
+      "sha256": "cf2e8e805c5d69f6f706ec6f9055f0cb71b023d104442a46af86be0751ca7f5c"
     },
     "implement-front": {
       "version": "0.1.0",
-      "sha256": "98f2c8f592f6fc4dae0ebef608f2f9857eeeff455ae5d03b3b88a0932ee7a305"
+      "sha256": "1deecd9ec28b324691003462c5c99461c7c9aaad1e796b853f95378990b1d490"
     },
     "mechanical": {
       "version": "0.1.0",
@@ -110,7 +114,7 @@
     },
     "review": {
       "version": "0.1.0",
-      "sha256": "d8a717743bfd5da7d567cf49d041f90d4f12d392d61dbb50af9097f6bbe452fc"
+      "sha256": "303db31fd2bd8e97425b579a852044279a01fa67414f839a0000b447a9753551"
     },
     "dream-analyzer": {
       "version": "0.1.0",
@@ -130,11 +134,11 @@
     },
     "plan": {
       "version": "0.1.0",
-      "sha256": "c4f09e68d9c88f259929bb8313b5b531046f9ce74abaf5a3526a2766bb3db420"
+      "sha256": "5ae5e6f96d16b7196b9cee6dfe55b3c38894d7e0b88e563586a53e8d4ca93dda"
     },
     "orchestrate": {
       "version": "0.1.0",
-      "sha256": "7e7e96263a9c51050a1af1156a48a5de3a0517c48a502af64e7a2a755802266c"
+      "sha256": "7db911bfb9c68e80628556e56cefff7c0606140baa713751c54e4042b3153695"
     },
     "handoff": {
       "version": "0.1.0",
@@ -142,7 +146,7 @@
     },
     "pending": {
       "version": "0.1.0",
-      "sha256": "ffa9341ed855fe663dccc3a311bc9209018928edc87294a52762c2dd8811c377"
+      "sha256": "c8e0cc229d8d9071efe6af3b263b539c0337ad89e087667dd997db7e1cd23d56"
     },
     "tdd": {
       "version": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
@@ -154,11 +158,11 @@
     },
     "dream": {
       "version": "0.1.0",
-      "sha256": "0446a47a06d2d26f9ae2fcb66ed1f6643e00fb9a807f36c497036ba640661357"
+      "sha256": "20cffc1c348919f2296ac97f7324f116184d975def922a30f218df9ebab6132b"
     },
     "checks": {
       "version": "0.1.0",
-      "sha256": "322d9d532da4bd762a9e6917d1d1424ce7ab39547231093b70195aa9617f1211"
+      "sha256": "24db21ae60db6a384e978b0cb88e24a943481fb40cb47048aa7d1ff4573a9b67"
     },
     "lint": {
       "version": "0.1.0",
@@ -176,15 +180,19 @@
   "files": {
     ".xworkflows/tiers.json": {
       "piece": "installer",
-      "sha256": "eef8110aeef1b3345bb8fd70d13ebf55b4086fcb1a99bf23d10a4978b2229665"
+      "sha256": "4b5dc3cc7c923a2bb63597286f0ca72d4f4cf8487d4a77a1d36fd55bbf5141d3"
     },
     ".xworkflows/hooks/run.mjs": {
       "piece": "hook-runtime",
-      "sha256": "f16b9c43cc1525dabc0e50672516b74065524927d90bef3462c66c4e05ba6d67"
+      "sha256": "6fe6fef217bb6341ffdc69560ccd1e90c1be62a27c4d018316b1772b814eb051"
     },
     ".xworkflows/mark.mjs": {
       "piece": "hook-runtime",
       "sha256": "f2ecad21dedeb1515287063237e6852b9374781f71ce876f13b57324bfcb88a5"
+    },
+    ".xworkflows/hooks/run-agent.mjs": {
+      "piece": "hook-runtime",
+      "sha256": "425dc36b2a195086c07e4ab9e74751ccec18a5db7aa3a4185aa7892b6a790c2c"
     },
     ".xworkflows/hooks/core/marks.mjs": {
       "piece": "hook-runtime",
@@ -192,15 +200,15 @@
     },
     ".xworkflows/hooks/adapters/claude.mjs": {
       "piece": "hook-runtime",
-      "sha256": "43836faaab18cffa02853bf98b64f3a3a14150fbeef84e7b52009e526fab69ad"
+      "sha256": "7a0a2dfe023764f968f389e5ad14f2f5df59d1f45607cfbef4d0a41323b16457"
     },
     ".xworkflows/hooks/core/config.mjs": {
       "piece": "hook-runtime",
-      "sha256": "347973c9885907da756b23509b3644114d715b2d35548c4141c1f6dc4dbb84d0"
+      "sha256": "3752510b28fb98798e194d53351a58264248e8d68d0b54a0b30ac53659292a66"
     },
     ".xworkflows/hooks/core/ctx.mjs": {
       "piece": "hook-runtime",
-      "sha256": "c467ec88a800a1b3df3193922b7bd1377e12d610b6c75e2a7becc81cdd848138"
+      "sha256": "d5868fef1fc74b450a80ae68dce853d331727b2f78e7450422dfbb278fb8df6a"
     },
     ".xworkflows/hooks/core/shell-words.mjs": {
       "piece": "hook-runtime",
@@ -220,23 +228,23 @@
     },
     ".xworkflows/hooks/core/adapt-gates.mjs": {
       "piece": "adapt-gates",
-      "sha256": "d1ac987c691d8322c7391e8a4045af9adeac4ce6a94a691cb3cdd68a879be407"
+      "sha256": "8c61d1510b8f4366f21b04958d9a28a9b6f8d3f9c0613bfa4aeb4e2ea3fbd1ef"
     },
     ".xworkflows/hooks/core/adapt-record.mjs": {
       "piece": "adapt-record",
-      "sha256": "a1249e0941e840ddf76d1edc6c8b411cb3888db32f5461b7812bfc6d27ee823a"
+      "sha256": "282b5cb0401355a4058d7b2c89a70094cf653cf91d6dbe6c5c696f921b6ab3cd"
     },
     ".xworkflows/hooks/core/orchestrator.mjs": {
       "piece": "orchestrator",
-      "sha256": "f2110b5d226c7f0ecadf4c15ca970ad3e623105969493ddf17c7ce76bba5dca0"
+      "sha256": "fc39e4dd4df13405d0598d444a74d80bc79242feba6dd08cce2d2241aa3ce2e4"
     },
     ".xworkflows/hooks/core/handback.mjs": {
       "piece": "handback",
-      "sha256": "4035760e4c1f020f47e72354d9a2a3be57c73d5c480bf94090eb6f090eff4f25"
+      "sha256": "6e1ef86d03027f9536921b2d2f302d84459fc334c19796e2294174fa9f12b174"
     },
     ".xworkflows/hooks/core/memory.mjs": {
       "piece": "memory",
-      "sha256": "eab306514fa0824761c706f4337b18590bd566f50b540cbabb27c9b6673fa69e"
+      "sha256": "43d33cd31cb1743d5011dc97b4c96901a5284bdc34005a62bb2e6a940abbf8d9"
     },
     ".xworkflows/hooks/core/memory-index.mjs": {
       "piece": "memory",
@@ -252,7 +260,7 @@
     },
     ".xworkflows/hooks/core/handoff-load.mjs": {
       "piece": "handoff-load",
-      "sha256": "a20d4014de7150f3a3ba95d66d1101399d1a60c6f1bb852bc8f1c114c28ed14c"
+      "sha256": "55e9b850308afa80885fb07ffd6e2990c7360b7b496ccdd500f7b631ad43120d"
     },
     ".xworkflows/templates/PENDING.md": {
       "piece": "pending",
@@ -296,7 +304,7 @@
     },
     ".xworkflows/checks/skills-travel.mjs": {
       "piece": "checks",
-      "sha256": "678c45e0c26acc5c56e5bb7bce927cedf907cfabefe7bf84d023e5544e49c7fa"
+      "sha256": "61be77f5607caf6bd5f2dc50b0362f4a4bdb0c0dc1a66b1fa73b4afdff91ace8"
     },
     ".xworkflows/checks/patterns.mjs": {
       "piece": "checks",
@@ -380,7 +388,7 @@
     },
     ".claude/agents/zone-review.md": {
       "piece": "zone-review",
-      "sha256": "d87419831009ee74e29d9d03d9e72ca00b6308989b2d1cdc23a3462983423784"
+      "sha256": "62b0f913ff768b5f1a6de02a2567afb2e5cc863621081e06381261e4cbf32eb5"
     },
     ".claude/agents/verify-finding.md": {
       "piece": "verify-finding",
@@ -388,7 +396,7 @@
     },
     ".claude/skills/adapt/SKILL.md": {
       "piece": "adapt",
-      "sha256": "efc0a0cc628c36afce55da334a49af22e8d5659fd0ce091452b17b7286ec8a78"
+      "sha256": "2412d6d6e79b02657a3a162e06429ec38e8d26374b1397df0a3b7069dda4f22c"
     },
     ".claude/skills/adapt/scan.mjs": {
       "piece": "adapt",
@@ -404,7 +412,7 @@
     },
     ".claude/skills/adapt/research.mjs": {
       "piece": "adapt",
-      "sha256": "81fd85001c9c022dc30d284d8557c037b05b35f37b5848044b0e4f7e042b5e0e"
+      "sha256": "9685ad53595382550b3f9ba9dac68cf139b310cc02a577fd95b1102a3e9c3665"
     },
     ".claude/skills/adapt/screens.mjs": {
       "piece": "adapt",
@@ -412,7 +420,7 @@
     },
     ".claude/skills/full-review/SKILL.md": {
       "piece": "full-review",
-      "sha256": "d14bab9cb14aed685541c2e38f79d342702fa0f7007c7b84550edbe9541b7f19"
+      "sha256": "22fbc633a2521fee6c5f21921aef6707aa0b2d5e97fd46352256040017b97815"
     },
     ".claude/skills/next-step/SKILL.md": {
       "piece": "next-step",
@@ -420,19 +428,19 @@
     },
     ".claude/agents/implement.md": {
       "piece": "implement",
-      "sha256": "fb09f7037ae96d6eaf0b88f5ad8962841b48b2438513f3d69f767fe07ffd5627"
+      "sha256": "39bea26b352a07061fcffb8d26b520757b8a790ffd26ef4927e8804798acb9c3"
     },
     ".claude/agents/review-small.md": {
       "piece": "review-small",
-      "sha256": "d6f41b37629ffae7923ffe25fa02c6f1eabf7e7a5467388ac1d2d41db8d71a6d"
+      "sha256": "bacf5c441030b4b7228e1306098e7cce0a3babe9465e1e910c7815e697228f63"
     },
     ".claude/agents/implement-sql.md": {
       "piece": "implement-sql",
-      "sha256": "4b747e8ee82d5daa69f1d9d73ab1991d31b46aed5539a6f7526f532225ace10a"
+      "sha256": "35dbe9c5848a4342569c13e07e4c7a37cc3a2c415b27f9b95576219794ec0e46"
     },
     ".claude/agents/implement-front.md": {
       "piece": "implement-front",
-      "sha256": "d69ef85e73e968c31bddeee8f45476d8c51e644d7d0d8048c918735cbea6841a"
+      "sha256": "1dbb2b92dde3551389180da4b135318fa7081550d8219ac1b4c45bb056f112b0"
     },
     ".claude/agents/mechanical.md": {
       "piece": "mechanical",
@@ -440,7 +448,7 @@
     },
     ".claude/agents/review.md": {
       "piece": "review",
-      "sha256": "be0c0eeb353ee631297a5db9871298c59d243986c9d045e18e81ec01e88925af"
+      "sha256": "4771fbbe172709805ae994406f88336b605f8029b516ab8287f61d36a7d3cb19"
     },
     ".claude/agents/dream-analyzer.md": {
       "piece": "dream-analyzer",
@@ -460,11 +468,11 @@
     },
     ".claude/skills/plan/SKILL.md": {
       "piece": "plan",
-      "sha256": "0685602aaf43fc28c3ab8c94d2a210501ce2c7fe206b8a9aff7dff47e0907677"
+      "sha256": "860bd21fa6745cc401e766e565f88af9d1e0f8a55254e0477549f752f38ad2ac"
     },
     ".claude/skills/orchestrate/SKILL.md": {
       "piece": "orchestrate",
-      "sha256": "ae41ac457227d5a4b0ee41083b56fc3710dbc177febb3ca790f108a61f3d1ce2"
+      "sha256": "cfb55951a368fd569cebd7348a37f941dba84654ead35e9431c4982f2a45aa04"
     },
     ".claude/skills/handoff/SKILL.md": {
       "piece": "handoff",
@@ -472,7 +480,7 @@
     },
     ".claude/skills/pending/SKILL.md": {
       "piece": "pending",
-      "sha256": "48b015bce75259bfa78cd081dba32816ca2dcc67afd2855549b0607d8f73c59d"
+      "sha256": "147db6b6fffc6f4d33ec7c1cbb040fd409b23aa3d4a309f86c4126807fadda25"
     },
     ".claude/skills/pending/triage.mjs": {
       "piece": "pending",
@@ -516,7 +524,7 @@
     },
     ".claude/skills/dream/extract.mjs": {
       "piece": "dream",
-      "sha256": "998d6fc48d5485b85111dd8bd4dc0bbf29ff1cd3405d2336604ead321a026584"
+      "sha256": "dc1ba092b90d04ee265f65cdb7eaaa8e47e5a9741aaba7f831431c01636651ab"
     },
     ".claude/skills/dream/branch.mjs": {
       "piece": "dream",
@@ -820,6 +828,40 @@
         ]
       },
       "createdKey": false
+    },
+    {
+      "file": ".claude/settings.json",
+      "key": [
+        "hooks",
+        "PostToolUse"
+      ],
+      "entry": {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.xworkflows/hooks/run.mjs\" claude handoff-load"
+          }
+        ]
+      },
+      "createdKey": false
+    },
+    {
+      "file": ".claude/settings.json",
+      "key": [
+        "hooks",
+        "Stop"
+      ],
+      "entry": {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.xworkflows/hooks/run.mjs\" claude handoff-load"
+          }
+        ]
+      },
+      "createdKey": true,
+      "levels": 1
     }
   ],
   "blocks": [
@@ -977,7 +1019,8 @@
     ".claude/skills/dream",
     ".xworkflows/git",
     "docs/memory",
-    ".claude/skills/handoff"
+    ".claude/skills/handoff",
+    ".qmd"
   ],
   "declined": [],
   "kept": [],

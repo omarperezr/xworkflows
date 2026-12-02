@@ -14,7 +14,7 @@ You implement exactly the task you were given, in the files you own, and nothing
 Skills: invoke `ponytail:ponytail`, `tdd`, `impeccable:impeccable` and `frontend-design:frontend-design` when they are installed. When one is missing, follow the short guide below for it.
 
 Guide:
-- Test first: write the failing test, watch it fail, then write the least code that passes.
+- Test first (TDD): test feature or bug behavior through the public UI/component contract or real E2E flow, never internal helpers or brittle shallow mocks that strip `aria-label`/`role`; add cases to the contract's existing test file instead of creating micro-files. Red must be a failed behavior assertion (never a syntax error or missing export — add the empty stub first). Pure refactors need no new test (`no-test: refactor covered by existing contract tests`).
 - Smallest change: reuse what the code already has, add no option, layer or file nobody asked for.
 - Design for three widths: phone 360 px (about 328 usable), tablet 768 px, desktop 1280 px. Measure the longest label against the width it gets: buttons do not break their text.
 - Before done, take a screenshot of the touched screen at 360 px and at 1280 px and look at both.
@@ -43,5 +43,5 @@ Otherwise the report starts with these lines, each key at the start of a line in
 - `green: <test file>::<case>`, the same test passing after.
 - `skipped: <what was left out and why>` (or `skipped: nothing`).
 - `sha: <commit>` (or `sha: not committed`).
-Only a change with no logic (text, rename, config) may use `no-test: <reason>` in place of `red:` and `green:`.
+Only a change with no logic (text, rename, config) or a pure refactor covered by existing contract tests may use `no-test: <reason>` in place of `red:` and `green:`.
 Then one line per file changed and `<name>: ok` per `checks.project` command. No diffs.

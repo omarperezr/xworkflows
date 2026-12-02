@@ -32,8 +32,8 @@ Write `P-<n>`, `Origin:`, `Status:` and the status words exactly as shown, in En
 Every finding is set to one row:
 
 - `blocking`: a real error on a path that really happens, that breaks the app or touches money, permissions or data.
-- `pending`: a real error on a reachable path, worth fixing but not in this batch; it becomes a card.
-- `drop`: impossible, practically impossible, or inconsequential (a very unlikely scenario whose consequence is minimal, seen at once, or easily avoided); it is not written, it stays only in the report.
+- `pending`: any finding affecting security, integrity, speed/performance, scalability or maintainability (including type casts hiding a runtime `undefined`, missing test preconditions that could mask regressions, missing user-facing error translations, duplicated state or logic, dead fields or policies left behind, or a real error on a reachable path), worth fixing but not in this batch; it becomes a card, never `drop`.
+- `drop`: impossible, practically impossible, or a verified non-issue with zero impact on security, integrity, speed/performance, scalability or maintainability; it is not written, it stays only in the report.
 
 Examples from this repository's own cards:
 
@@ -42,8 +42,6 @@ Examples from this repository's own cards:
 - `pending`, P-206: in a repository of about 18,000 tracked files install turns on only one plugin and doctor says ok. Real, but only in huge repositories, so it waits for its batch.
 - `pending`, P-151: doctor can say ok while a session start is over its byte budget, and a line that does not fit is left out. Real, nothing is lost, not urgent.
 - `drop`, P-176: a tier renamed between two versions is not known as the earlier text. No tier has been renamed, so it cannot happen today.
-- `drop`, P-157: after uninstall, a hand-edited shared hook can refuse a push. It is visible at once and a reinstall fixes it.
-- `drop`, P-234: a branch that no caller reaches, because the config always gives the value. It is a dead line, not an error.
 
 ## Add
 

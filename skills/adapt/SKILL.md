@@ -140,8 +140,8 @@ Goals in the file `paths.business` names (default `docs/BUSINESS.md`), one line 
 - Name the function or section each finding is in, right after its `path:line`.
 - A failed checklist line is a finding whose row is set by the bar:
   - `blocking`: a real error on a path that really happens, that breaks the app or touches money, permissions or data.
-  - `pending`: a real error on a reachable path, or a code-health / maintainability defect (duplicated state that can drift, copied logic, dead fields left behind), worth fixing but not in this batch; it becomes a card, never `drop`.
-  - `drop`: impossible, practically impossible, or inconsequential (a very unlikely scenario whose consequence is minimal, seen at once, or easily avoided); it is not written, it stays only in the report.
+  - `pending`: any finding affecting security, integrity, speed/performance, scalability or maintainability (including type casts hiding a runtime `undefined`, missing test preconditions that could mask regressions, missing user-facing error translations, duplicated state or logic, dead fields or policies left behind, or a real error on a reachable path), worth fixing but not in this batch; it becomes a card, never `drop`.
+  - `drop`: impossible, practically impossible, or a verified non-issue with zero impact on security, integrity, speed/performance, scalability or maintainability; it is not written, it stays only in the report.
 - Read-only: Bash only for `git log`, `diff`, `show`, `ls-files`, `blame`, `status`, `grep`, `wc`, `graphify query`. No redirects. Never writes or edits.
 - Report keys: `reviewed:` (what it checked) and `not checked:` (what it could not). When every check passes, the last line is `risk-review ok at <sha>`, with the reviewed `HEAD`.
 

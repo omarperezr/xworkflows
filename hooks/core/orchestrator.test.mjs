@@ -553,6 +553,25 @@ test("Antigravity reviewers are denied through invoke_subagent and gated through
   // direct `agy -p` / `--print` from the main session in Antigravity is denied; `agy models` / `--help` stay allowed
   assert.ok(denied(decide(agSh('agy -p "review" --model gemini-4-neon-xhigh'), c), /run-agent\.mjs/));
   assert.ok(denied(decide(agSh('cd repo && XWORKFLOWS_AGENT=risk-review agy --print "x"'), c), /run-agent\.mjs/));
+  // a denied later segment must not persist risk state and block a clean solo retry (P-260)
+  const c2 = { ...mk({ files: { "/r/.xworkflows/summary.md": "status: approved\n", "/r/prompt-ok.txt": "Review docs/superpowers/plans/p.md commit abc1234" } }), exists: c.exists };
+  const solo = "node .xworkflows/hooks/run-agent.mjs risk-review prompt-ok.txt";
+  assert.ok(denied(decide(agSh(solo + " && agy -p 'x'"), c2), /run-agent\.mjs/));
+  assert.ok(allowed(decide(agSh(solo), c2)));
+  // the same risk-review twice in one command is denied as a whole and writes no state, so a solo retry still passes
+  const c3 = { ...mk({ files: { "/r/.xworkflows/summary.md": "status: approved\n", "/r/prompt-ok.txt": "Review docs/superpowers/plans/p.md commit abc1234" } }), exists: c.exists };
+  assert.ok(denied(decide(agSh(solo + " && " + solo), c3), /already reviewed/));
+  assert.equal(c3.st.has("risk"), false);
+  assert.equal(c3.st.has("agents"), false);
+  assert.ok(allowed(decide(agSh(solo), c3)));
+  // a lookup earlier in a denied command does not stay fresh
+  const stale = { index: T0 - 99_000_000, qmd: T0 - 99_000_000 };
+  const c4 = { ...mk({ state: stale }), exists: c.exists };
+  assert.ok(denied(decide(agSh('graphify query \"x\" && agy -p \"bypass\"'), c4), /run-agent\.mjs/));
+  assert.equal(c4.st.get("index"), stale.index);
+  const c5 = mk({ state: stale, config: { ...cfg, lookup: { ...cfg.lookup, memory: { command: "bash scripts/mem.sh search", paths: ["docs/db/"] } } } });
+  assert.ok(denied(decide(sh('bash scripts/mem.sh search \"x\" && cat src/big.ts'), c5), /delegate/));
+  assert.equal(c5.st.get("qmd"), stale.qmd);
   assert.ok(allowed(decide(agSh("agy models"), c)));
   assert.ok(allowed(decide(agSh("agy --help"), c)));
   // reviewer subagents cannot write files; a project's own review agent when ours is renamed xwf-review stays allowed

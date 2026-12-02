@@ -21,8 +21,8 @@ What this project guards, the costliest mistake first:
 Hold this checklist against the diff; each line that fails is a finding with its file and line, its row set by the bar:
 
 - `blocking`: a real error on a path that really happens, that breaks the app or touches money, permissions or data.
-- `pending`: a real error on a reachable path, or a code-health / maintainability defect (duplicated state that can drift, copied logic, dead fields left behind), worth fixing but not in this batch; it becomes a card, never `drop`.
-- `drop`: impossible, practically impossible, or inconsequential (a very unlikely scenario whose consequence is minimal, seen at once, or easily avoided); it is not written, it stays only in the report.
+- `pending`: any finding affecting security, integrity, speed/performance, scalability or maintainability (including type casts hiding a runtime `undefined`, missing test preconditions that could mask regressions, missing user-facing error translations, duplicated state or logic, dead fields or policies left behind, or a real error on a reachable path), worth fixing but not in this batch; it becomes a card, never `drop`.
+- `drop`: impossible, practically impossible, or a verified non-issue with zero impact on security, integrity, speed/performance, scalability or maintainability; it is not written, it stays only in the report.
 
 
 - `bin/`: every write, merge and delete passes the one symlink test that install and uninstall share; a file that is not in the record is never overwritten; uninstall removes only what this package version writes; a second install changes nothing; install then uninstall gives an honest project back. Reproduce the round trip in a throwaway repository with a temp home.
